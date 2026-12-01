@@ -14,7 +14,7 @@ This document describes how to keep TokenMeter's model pricing data current.
 | OpenAI | https://developers.openai.com/api/docs/pricing |
 | Anthropic | https://docs.anthropic.com/en/docs/about-claude/pricing |
 | Google | https://ai.google.dev/gemini-api/docs/pricing |
-| xAI | https://docs.x.ai/docs/models |
+| xAI | https://docs.grok.com/docs/models (`docs.x.ai/docs/models` redirects there) |
 | Azure | https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/ |
 | Mistral | https://mistral.ai/technology/ |
 | DeepSeek | https://platform.deepseek.com/api-docs/pricing |

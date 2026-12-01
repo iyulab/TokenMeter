@@ -38,6 +38,9 @@ breaking changes, and each one is marked **Breaking** with a migration note.
   `mistral-large-4` 0.68 / 2.09 -> **0.70 / 2.10**; `llama-4-maverick` 0.1875 / 0.6525 -> **0.35 / 1.00** (the one host the reference
   aggregator still lists). Amazon Nova, Azure (existing rows), DeepSeek, Qwen, Perplexity and OpenAI rows that are still listed are
   unchanged. A caller that priced those three ids sees the new numbers.
+- **xAI prices re-read against the vendor on 2026-12-01; no price moved.** The Grok 4.7 / 4.6 / 4.5 / 4.3 / 4.20 rows and their 200K
+  tiers match the models page and the API's model endpoint. `grok-build-0.1` and `grok-code-fast-1` are no longer listed or served
+  by the vendor (the endpoint answers 404 for both); their rows stay for pricing past usage, unverified since 2026-09-23.
 
 ### Fixed
 - **Breaking: a dated or newer id is no longer priced as a shorter model family.** A month-year snapshot (`command-r-plus-04-2024`,
