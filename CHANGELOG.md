@@ -48,8 +48,17 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 - **xAI prices re-read against the vendor on 2026-12-01; no price moved.** The Grok 4.7 / 4.6 / 4.5 / 4.3 / 4.20 rows and their 200K
   tiers match the models page and the API's model endpoint. `grok-build-0.1` and `grok-code-fast-1` are no longer listed or served
   by the vendor (the endpoint answers 404 for both); their rows stay for pricing past usage, unverified since 2026-09-23.
+- **GPT-5.6 Sol is priced at its list rate again: 5.00 / 30.00, cached 0.50, 30-minute cache write 6.25.** The promotional
+  4.00 / 20.00 / 0.40 / 5.00 has ended on the vendor's price list (read 2026-12-01); above 272K prompt tokens the band is
+  10.00 / 45.00, cached 1.00, write 12.50 (was 8.00 / 30.00 / 0.80 / 10.00). Batch, Flex and Fast keep their 0.5 / 0.5 / 2x
+  multipliers. Every other OpenAI per-token row was compared with the list the same day and is unchanged. `azure-gpt-5.6-sol` is
+  unchanged: Azure's own meters still read 4.00 / 20.00 (Retail Prices API, Global Standard, 2026-12-01).
 
 ### Fixed
+- **GPT-4.1, GPT-4.1 mini, GPT-4o, GPT-4o mini, o3 and GPT-5.3 Codex price the service tiers the vendor lists for them.** Their rows
+  had no service-tier multipliers, so a cost asked for `ServiceTier.Fast` or `Batch` returned `null` although the vendor publishes
+  those rates. Fast is now 1.75x (GPT-4.1, GPT-4.1 mini, o3), 1.7x (GPT-4o), 5/3 (GPT-4o mini) and 2x (GPT-5.3 Codex); Batch 0.5x for
+  the first five; Flex 0.5x for o3. Tiers the vendor does not list for a model still return `null`.
 - **Breaking: a dated or newer id is no longer priced as a shorter model family.** A month-year snapshot (`command-r-plus-04-2024`,
   `command-a-03-2025`, `command-r7b-12-2024`) was read as a new version: the first was priced as `command-r` (0.50 / 1.50 instead of
   3.00 / 15.00), the third likewise, and the second had no price. All now resolve to the model they are a snapshot of. And when a

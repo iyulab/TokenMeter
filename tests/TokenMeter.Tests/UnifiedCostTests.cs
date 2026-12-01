@@ -188,7 +188,7 @@ public class PriceModifierTests
     public void A_tier_the_model_is_not_offered_at_is_an_unknown_price_not_the_standard_one()
     {
         var nano = ModelCatalog.FindModel("gpt-5-nano", AliasMatchType.Exact)!;   // no Fast on the vendor's table
-        var codex = ModelCatalog.FindModel("gpt-5.3-codex", AliasMatchType.Exact)!; // no tiers in the catalog
+        var codex = ModelCatalog.FindModel("gpt-5.3-codex", AliasMatchType.Exact)!; // Fast only on the vendor's table - no Batch
 
         Assert.NotNull(nano.CalculateCost(Usage, new CostContext { ServiceTier = ServiceTier.Batch }));
         Assert.Null(nano.CalculateCost(Usage, new CostContext { ServiceTier = ServiceTier.Fast }));

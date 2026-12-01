@@ -150,7 +150,8 @@ public class PricingBugFixTests
     [Theory]
     [InlineData("gpt-5.6-luna", 0.20, 1.20, 0.02)]
     [InlineData("gpt-5.6-terra", 2.00, 12.00, 0.20)]
-    [InlineData("gpt-5.6-sol", 4.00, 20.00, 0.40)]
+    // Sol: the promotional $4 / $20 / $0.40 ended; the vendor list read 2026-12-01 is $5 / $30 / $0.50.
+    [InlineData("gpt-5.6-sol", 5.00, 30.00, 0.50)]
     public void Gpt56_Tiers_CarryCurrentPublishedRates(
         string modelId, decimal input, decimal output, decimal cacheRead)
     {
@@ -305,8 +306,8 @@ public class PricingBugFixTests
     //     an overstatement of up to four times on the cached portion of a request.
 
     [Theory]
-    // Sol: 1.25 x its $4 input (0.7.5 repriced input from $5; the $6.25 left behind was 1.25 x the old price).
-    [InlineData("gpt-5.6-sol", 5.00)]
+    // Sol: 1.25 x its $5 input (the vendor's 30-minute write, read 2026-12-01 after the $4 promotion ended).
+    [InlineData("gpt-5.6-sol", 6.25)]
     [InlineData("gpt-5.6-terra", 2.50)]
     [InlineData("gpt-5.6-luna", 0.25)]
     public void CacheWrite_PricedAboveInput_IsNotLeftToTheInputFallback(string modelId, decimal cacheWrite)

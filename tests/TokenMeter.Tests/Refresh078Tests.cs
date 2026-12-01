@@ -50,7 +50,7 @@ public class Refresh078Tests
     [InlineData("gpt-5.4-pro", 60.00, 270.00)]
     [InlineData("gpt-5.5", 10.00, 45.00)]
     [InlineData("gpt-5.5-pro", 60.00, 270.00)]
-    [InlineData("gpt-5.6-sol", 8.00, 30.00)]
+    [InlineData("gpt-5.6-sol", 10.00, 45.00)]
     [InlineData("gpt-5.6-terra", 4.00, 18.00)]
     [InlineData("gpt-5.6-luna", 0.40, 1.80)]
     public void OpenAiLongContextBand_AppliesAbove272kPromptTokens(string id, double input, double output)
