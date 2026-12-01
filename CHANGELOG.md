@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
-## [Unreleased]
+## [0.18.0] - 2026-12-01
 
 ### Added
 - **The dated snapshot names OpenAI serves for its chat and reasoning models now resolve exactly.** `gpt-4.1-2025-04-14`,
