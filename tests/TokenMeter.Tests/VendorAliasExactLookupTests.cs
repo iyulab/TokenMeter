@@ -27,6 +27,29 @@ public partial class VendorAliasExactLookupTests
     [InlineData("claude-3-5-haiku-latest", "claude-3-5-haiku-20241022")]
     [InlineData("claude-3-opus-latest", "claude-3-opus-20240229")]
     [InlineData("gpt-4o", "gpt-4o")]
+    // The dated OpenAI chat and reasoning snapshots the vendor served on 2026-12-01 (GET /v1/models, 35 dated ids; the audio, image,
+    // realtime, speech and moderation ones are not per-token chat rows and are left out). Each used to be found only by the prefix pass.
+    [InlineData("gpt-4.1-2025-04-14", "gpt-4.1")]
+    [InlineData("gpt-4.1-mini-2025-04-14", "gpt-4.1-mini")]
+    [InlineData("gpt-4o-2024-08-06", "gpt-4o")]
+    [InlineData("gpt-4o-2024-11-20", "gpt-4o")]
+    [InlineData("gpt-4o-mini-2024-07-18", "gpt-4o-mini")]
+    [InlineData("gpt-5-2025-08-07", "gpt-5")]
+    [InlineData("gpt-5-mini-2025-08-07", "gpt-5-mini")]
+    [InlineData("gpt-5-nano-2025-08-07", "gpt-5-nano")]
+    [InlineData("gpt-5-pro-2025-10-06", "gpt-5-pro")]
+    [InlineData("gpt-5.1-2025-11-13", "gpt-5.1")]
+    [InlineData("gpt-5.2-2025-12-11", "gpt-5.2")]
+    [InlineData("gpt-5.2-pro-2025-12-11", "gpt-5.2-pro")]
+    [InlineData("gpt-5.4-2026-03-05", "gpt-5.4")]
+    [InlineData("gpt-5.4-mini-2026-03-17", "gpt-5.4-mini")]
+    [InlineData("gpt-5.4-nano-2026-03-17", "gpt-5.4-nano")]
+    [InlineData("gpt-5.4-pro-2026-03-05", "gpt-5.4-pro")]
+    [InlineData("gpt-5.5-2026-04-23", "gpt-5.5")]
+    [InlineData("gpt-5.5-pro-2026-04-23", "gpt-5.5-pro")]
+    [InlineData("o3-2025-04-16", "o3")]
+    [InlineData("o3-pro-2025-06-10", "o3-pro")]
+    [InlineData("gpt-4o-2024-05-13", "gpt-4o-2024-05-13")]
     public void VendorModelName_ResolvesExactly(string vendorName, string expectedModelId)
     {
         var match = ModelCatalog.FindModelMatch(vendorName, AliasMatchType.Exact);

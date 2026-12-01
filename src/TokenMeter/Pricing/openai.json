@@ -600,7 +600,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.5-pro", "type": "prefix" }
+        { "pattern": "gpt-5.5-pro", "type": "prefix" },
+        { "pattern": "gpt-5.5-pro-2026-04-23", "type": "exact" }
       ]
     },
     {
@@ -633,7 +634,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.5", "type": "prefix" }
+        { "pattern": "gpt-5.5", "type": "prefix" },
+        { "pattern": "gpt-5.5-2026-04-23", "type": "exact" }
       ]
     },
     {
@@ -663,7 +665,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.4-pro", "type": "prefix" }
+        { "pattern": "gpt-5.4-pro", "type": "prefix" },
+        { "pattern": "gpt-5.4-pro-2026-03-05", "type": "exact" }
       ]
     },
     {
@@ -696,7 +699,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.4", "type": "prefix" }
+        { "pattern": "gpt-5.4", "type": "prefix" },
+        { "pattern": "gpt-5.4-2026-03-05", "type": "exact" }
       ]
     },
     {
@@ -720,7 +724,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.4-mini", "type": "prefix" }
+        { "pattern": "gpt-5.4-mini", "type": "prefix" },
+        { "pattern": "gpt-5.4-mini-2026-03-17", "type": "exact" }
       ]
     },
     {
@@ -747,7 +752,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.4-nano", "type": "prefix" }
+        { "pattern": "gpt-5.4-nano", "type": "prefix" },
+        { "pattern": "gpt-5.4-nano-2026-03-17", "type": "exact" }
       ]
     },
     {
@@ -796,7 +802,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.2-pro", "type": "prefix" }
+        { "pattern": "gpt-5.2-pro", "type": "prefix" },
+        { "pattern": "gpt-5.2-pro-2025-12-11", "type": "exact" }
       ]
     },
     {
@@ -821,7 +828,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.2", "type": "prefix" }
+        { "pattern": "gpt-5.2", "type": "prefix" },
+        { "pattern": "gpt-5.2-2025-12-11", "type": "exact" }
       ]
     },
     {
@@ -875,7 +883,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5.1", "type": "prefix" }
+        { "pattern": "gpt-5.1", "type": "prefix" },
+        { "pattern": "gpt-5.1-2025-11-13", "type": "exact" }
       ]
     },
     {
@@ -977,7 +986,8 @@
       "thinkingFieldName": "reasoning_content",
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5-pro", "type": "prefix" }
+        { "pattern": "gpt-5-pro", "type": "prefix" },
+        { "pattern": "gpt-5-pro-2025-10-06", "type": "exact" }
       ]
     },
     {
@@ -1001,7 +1011,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5-mini", "type": "prefix" }
+        { "pattern": "gpt-5-mini", "type": "prefix" },
+        { "pattern": "gpt-5-mini-2025-08-07", "type": "exact" }
       ]
     },
     {
@@ -1025,7 +1036,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5-nano", "type": "prefix" }
+        { "pattern": "gpt-5-nano", "type": "prefix" },
+        { "pattern": "gpt-5-nano-2025-08-07", "type": "exact" }
       ]
     },
     {
@@ -1049,7 +1061,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-5", "type": "prefix" }
+        { "pattern": "gpt-5", "type": "prefix" },
+        { "pattern": "gpt-5-2025-08-07", "type": "exact" }
       ]
     },
     {
@@ -1095,7 +1108,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-4o-mini", "type": "prefix" }
+        { "pattern": "gpt-4o-mini", "type": "prefix" },
+        { "pattern": "gpt-4o-mini-2024-07-18", "type": "exact" }
       ]
     },
     {
@@ -1117,7 +1131,9 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-4o", "type": "prefix" }
+        { "pattern": "gpt-4o", "type": "prefix" },
+        { "pattern": "gpt-4o-2024-08-06", "type": "exact" },
+        { "pattern": "gpt-4o-2024-11-20", "type": "exact" }
       ]
     },
     {
@@ -1187,7 +1203,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-4.1-mini", "type": "prefix" }
+        { "pattern": "gpt-4.1-mini", "type": "prefix" },
+        { "pattern": "gpt-4.1-mini-2025-04-14", "type": "exact" }
       ]
     },
     {
@@ -1209,7 +1226,8 @@
       "supportsStopSequences": true,
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "gpt-4.1", "type": "prefix" }
+        { "pattern": "gpt-4.1", "type": "prefix" },
+        { "pattern": "gpt-4.1-2025-04-14", "type": "exact" }
       ]
     },
     {
@@ -1382,7 +1400,8 @@
       "thinkingFieldName": "reasoning_content",
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "o3-pro", "type": "prefix" }
+        { "pattern": "o3-pro", "type": "prefix" },
+        { "pattern": "o3-pro-2025-06-10", "type": "exact" }
       ]
     },
     {
@@ -1433,7 +1452,8 @@
       "thinkingFieldName": "reasoning_content",
       "toolCallingFormat": "OpenAI",
       "aliases": [
-        { "pattern": "o3", "type": "prefix" }
+        { "pattern": "o3", "type": "prefix" },
+        { "pattern": "o3-2025-04-16", "type": "exact" }
       ]
     },
     {

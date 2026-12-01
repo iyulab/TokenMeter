@@ -7,6 +7,13 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 ## [Unreleased]
 
 ### Added
+- **The dated snapshot names OpenAI serves for its chat and reasoning models now resolve exactly.** `gpt-4.1-2025-04-14`,
+  `gpt-4o-2024-08-06`, `gpt-5-2025-08-07`, `gpt-5.4-2026-03-05`, `gpt-5.5-pro-2026-04-23`, `o3-2025-04-16` and the other 14 listed by
+  the vendor's model endpoint on 2026-12-01 are exact aliases of the row they were already priced by (the rate is unchanged). Before,
+  only the prefix pass found them, so `ModelCatalog.FindModel(id, AliasMatchType.Exact)` returned null and a gateway that refuses
+  fuzzy matches had no price for them. `FindModelMatch` now reports `Exact` instead of `Prefix` for these ids. Audio, image,
+  realtime, speech and moderation snapshots are not per-token chat rows and are not added; retired snapshots the vendor no longer
+  serves are not added either.
 - **Rows for the ids OpenAI serves as healthcare model configurations, three Azure models.** `gpt-6-astra-healthcare`,
   `gpt-6.1-sol-healthcare`, `gpt-6.2-astra-healthcare` and `gpt-6.2-sol-healthcare` now resolve to their own rows (before, the base
   model's prefix alias answered for them): Standard rates, long context above 272K, Fast 2x only (no Batch or Flex rate is listed for
