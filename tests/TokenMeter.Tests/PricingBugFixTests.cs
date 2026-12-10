@@ -207,6 +207,7 @@ public class PricingBugFixTests
 
     [Theory]
     [InlineData("claude-fable-5-2", 8.00, 40.00, 0.20)]
+    [InlineData("claude-mythos-5-2", 8.00, 40.00, 0.20)]
     [InlineData("claude-fable-5-1", 10.00, 50.00, 0.25)]
     [InlineData("claude-mythos-5-1", 10.00, 50.00, 0.25)]
     [InlineData("gemini-3.8-flash", 0.75, 3.75, 0.075)]
@@ -251,6 +252,24 @@ public class PricingBugFixTests
         Assert.Equal("claude-fable-5-2", ModelCatalog.FindModelMatch("claude-fable-5-2")!.Model.ModelId);
         Assert.Equal("claude-fable-5-2", ModelCatalog.FindModelMatch("claude-fable-5-2-20261109")!.Model.ModelId);
         Assert.Equal("claude-fable-5-1", ModelCatalog.FindModelMatch("claude-fable-5-1")!.Model.ModelId);
+    }
+
+    [Fact]
+    public void ClaudeMythos52_CarriesTheFable52RateCard_IsRestricted_AndResolvesApartFromMythos51()
+    {
+        // platform.claude.com pricing + Mythos 5.2 model page, read 2026-12-11: same specifications and pricing as Fable 5.2
+        // ($8 / $40, cache read $0.20, 5m write $10, 1h write $16, fast mode $16 / $80), 1M context, 128K output,
+        // available only to verified organizations.
+        var model = ModelCatalog.FindModel("claude-mythos-5-2");
+
+        Assert.NotNull(model);
+        Assert.Equal(ModelAvailability.Restricted, model.Availability);
+        Assert.Equal(1_000_000, model.ContextWindow);
+        Assert.Equal(128_000, model.MaxOutputTokens);
+        Assert.Equal(10.00m, model.CacheWritePricePerMillion);
+        Assert.Equal(2.0m, model.ServiceTierMultipliers!.Single(t => t.Tier == ServiceTier.Fast).Multiplier);
+        Assert.Equal("claude-mythos-5-2", ModelCatalog.FindModelMatch("claude-mythos-5-2-20261201")!.Model.ModelId);
+        Assert.Equal("claude-mythos-5-1", ModelCatalog.FindModelMatch("claude-mythos-5-1")!.Model.ModelId);
     }
 
     [Fact]

@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
+## [Unreleased]
+
+### Added
+- **Anthropic Claude Mythos 5.2** (`claude-mythos-5-2`): the same rate card as Fable 5.2 — $8.00 / $40.00, cached input $0.20 (0.025x),
+  cache write $10.00 (5m) / $16.00 (1h), 1M context, 128K output; Batch 0.5x, Fast mode 2x ($16 / $80), US data residency 1.1x. Marked
+  `Restricted` (verified organizations only), so it is never the latest model of a tier. Before, the id had no row and was unpriced.
+  Source: the vendor price page and the model page, read 2026-12-11; the Anthropic file's `lastUpdated` is 2026-12-10 (UTC) (no other price changed).
+
 ## [0.18.0] - 2026-12-01
 
 ### Added
