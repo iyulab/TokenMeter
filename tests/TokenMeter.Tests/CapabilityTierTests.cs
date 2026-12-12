@@ -28,7 +28,7 @@ public class CapabilityTierTests
     [InlineData("OpenAI", CapabilityTier.Entry, "gpt-6-luna")]
     [InlineData("OpenAI", CapabilityTier.Balanced, "gpt-6.1-terra")]
     [InlineData("OpenAI", CapabilityTier.Advanced, "gpt-6.2-sol")]
-    [InlineData("OpenAI", CapabilityTier.Frontier, "gpt-6.2-astra")]
+    [InlineData("OpenAI", CapabilityTier.Frontier, "gpt-6.3-astra")]
     [InlineData("Google", CapabilityTier.Entry, "gemini-4-hydrogen")]
     [InlineData("Google", CapabilityTier.Frontier, "gemini-4-carbon")]
     public void Resolve_ReturnsTheLatestModelOfTheTier(string provider, CapabilityTier tier, string expected)
@@ -110,7 +110,7 @@ public class CapabilityTierTests
     public void Resolve_Alias_ReadsProviderAndRung_CaseInsensitively()
     {
         Assert.Equal("claude-sonnet-5-5", ModelCatalog.Resolve("anthropic:balanced", Options())?.Model.ModelId);
-        Assert.Equal("gpt-6.2-astra", ModelCatalog.Resolve("OpenAI:FRONTIER", Options())?.Model.ModelId);
+        Assert.Equal("gpt-6.3-astra", ModelCatalog.Resolve("OpenAI:FRONTIER", Options())?.Model.ModelId);
     }
 
     [Fact]

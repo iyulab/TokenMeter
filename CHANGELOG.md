@@ -7,6 +7,12 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 ## [Unreleased]
 
 ### Added
+- **OpenAI GPT-6.3 Astra** (`gpt-6.3-astra`, line `astra`, version 6.3): $8.00 / $40.00, cached input $0.40, cache write $10.00; above
+  272K input $16.00 / $60.00. Context is 1.05M and output is 128K. Batch is 0.5x and Fast is 2x; there is no Flex. It is now the latest `frontier` OpenAI model
+  (before: `gpt-6.2-astra`).
+- **OpenAI healthcare configurations** `gpt-6.3-astra-healthcare`, `gpt-6-luna-healthcare` and `gpt-6.1-terra-healthcare` cost the same as
+  their base models. They have Fast at 2x and no Batch or Flex. They carry no tier line, the same as the other healthcare rows. Before, these
+  three ids and `gpt-6.3-astra` had no row and were unpriced.
 - **Anthropic Claude Mythos 5.2** (`claude-mythos-5-2`): the same rate card as Fable 5.2 — $8.00 / $40.00, cached input $0.20 (0.025x),
   cache write $10.00 (5m) / $16.00 (1h), 1M context, 128K output; Batch 0.5x, Fast mode 2x ($16 / $80), US data residency 1.1x. Marked
   `Restricted` (verified organizations only), so it is never the latest model of a tier. Before, the id had no row and was unpriced.
