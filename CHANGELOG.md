@@ -18,6 +18,13 @@ breaking changes, and each one is marked **Breaking** with a migration note.
   `Restricted` (verified organizations only), so it is never the latest model of a tier. Before, the id had no row and was unpriced.
   Source: the vendor price page and the model page, read 2026-12-11; the Anthropic file's `lastUpdated` is 2026-12-10 (UTC) (no other price changed).
 
+### Fixed
+- **Gemini output limits now match what the vendor serves.** `gemini-4-argon` and `gemini-4-carbon` stated a
+  `MaxOutputTokens` of 65536 where the vendor serves 32768, so a client sizing its output to the catalog value was refused or cut.
+  `gemini-4-hydrogen`, `gemini-3.5-flash`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite` (and `-preview`), `gemini-3-flash-preview`
+  and the three `gemini-2.5-*` rows had no output limit and now state 65536; the last four also move their context window from 1000000 to
+  the served 1048576. Source: the vendor model endpoint (`GET /v1beta/models`), read 2026-12-13. Prices are unchanged.
+
 ## [0.18.0] - 2026-12-01
 
 ### Added
