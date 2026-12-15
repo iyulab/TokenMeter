@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
-## [Unreleased]
+## [0.19.0] - 2026-12-15
 
 ### Added
 - **OpenAI GPT-6.3 Astra** (`gpt-6.3-astra`, line `astra`, version 6.3): $8.00 / $40.00, cached input $0.40, cache write $10.00; above
