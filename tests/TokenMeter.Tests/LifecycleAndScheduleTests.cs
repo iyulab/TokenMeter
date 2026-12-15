@@ -118,6 +118,28 @@ public class LifecycleAndScheduleTests
         Assert.Equal(1.00m, flash.AsOf(new DateOnly(2027, 1, 1)).CacheStoragePricePerMillionPerHour);
     }
 
+    [Theory]
+    [InlineData("gemini-4-argon", 4.00, 5.00)]
+    [InlineData("gemini-4-carbon", 4.00, 5.00)]
+    [InlineData("gemini-4-hydrogen", 1.50, 1.875)]
+    [InlineData("gemini-4-neon", 3.00, 3.75)]
+    public void Gemini4_ChargesCacheWritesApart_FromTheAnnouncedDate(string modelId, double input, double write)
+    {
+        // ai.google.dev caching guide, 2026-12-15: from 2027-01-12 a cache write costs 1.25x "your service tier's base input
+        // rate"; until then it costs the input rate.
+        var model = ModelCatalog.FindModel(modelId, AliasMatchType.Exact);
+        Assert.NotNull(model);
+        var writes = new TokenCounts { CacheWrites = [new CacheWriteTokenCount(null, 1_000_000)] };
+        decimal? On(int month, int day, int year, ServiceTier tier = ServiceTier.Standard) =>
+            model.CalculateCost(writes, new CostContext { Date = new DateOnly(year, month, day), ServiceTier = tier });
+
+        Assert.Equal((decimal)input, On(1, 11, 2027));
+        Assert.Equal((decimal)write, On(1, 12, 2027));
+        Assert.Equal((decimal)write / 2, On(1, 12, 2027, ServiceTier.Flex));
+        Assert.Equal((decimal)write * 1.8m, On(1, 12, 2027, ServiceTier.Fast));
+        Assert.Equal((decimal)input, model.AsOf(new DateOnly(2027, 1, 12)).InputPricePerMillion);
+    }
+
     [Fact]
     public void Gemini4Argon_DoublesItsRates_OnTheAnnouncedDate_AndHalvesThemInBatch()
     {

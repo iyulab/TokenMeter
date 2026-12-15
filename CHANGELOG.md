@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
+## [Unreleased]
+
+### Added
+- **Gemini 4 cache writes are priced apart from 2027-01-12**: 1.25x the input rate — $5.00 for `gemini-4-argon` and `gemini-4-carbon`, $1.875 for
+  `gemini-4-hydrogen`, $3.75 for `gemini-4-neon`, with the Flex and Fast multipliers applied on top. Before that date a cache write still costs the
+  input rate. The vendor exempts the Batch API for now and the catalog cannot say so: under `ServiceTier.Batch`, report those tokens as input,
+  not as cache writes. Source: the vendor caching guide, read 2026-12-15.
+- **`gemini-4-argon` is marked deprecated from 2026-12-15**, with `gemini-4-carbon` as its replacement: the vendor now answers it with Carbon, at
+  Carbon's rates (the same as Argon's).
+
 ## [0.19.0] - 2026-12-15
 
 ### Added

@@ -18,7 +18,8 @@
       "cacheReadPricePerMillion": 0.10,
       "serviceTierMultipliers": { "Batch": 0.5, "Flex": 0.5, "Fast": 1.8 },
       "scheduledPrices": [
-        { "effectiveFrom": "2026-12-01", "inputPricePerMillion": 4.00, "outputPricePerMillion": 20.00, "cacheReadPricePerMillion": 0.20 }
+        { "effectiveFrom": "2026-12-01", "inputPricePerMillion": 4.00, "outputPricePerMillion": 20.00, "cacheReadPricePerMillion": 0.20 },
+        { "effectiveFrom": "2027-01-12", "cacheWritePricePerMillion": 5.00 }
       ],
       "supportsImageInput": true,
       "supportsVideoInput": true,
@@ -34,6 +35,8 @@
       "reasoningMode": "Optional",
       "thinkingFormat": "Block",
       "toolCallingFormat": "Gemini",
+      "deprecationDate": "2026-12-15",
+      "replacementModelId": "gemini-4-carbon",
       "aliases": [
         { "pattern": "gemini-4-argon", "type": "contains" }
       ]
@@ -53,7 +56,8 @@
       "cacheReadPricePerMillion": 0.10,
       "serviceTierMultipliers": { "Batch": 0.5, "Flex": 0.5, "Fast": 1.8 },
       "scheduledPrices": [
-        { "effectiveFrom": "2026-12-01", "inputPricePerMillion": 4.00, "outputPricePerMillion": 20.00, "cacheReadPricePerMillion": 0.20 }
+        { "effectiveFrom": "2026-12-01", "inputPricePerMillion": 4.00, "outputPricePerMillion": 20.00, "cacheReadPricePerMillion": 0.20 },
+        { "effectiveFrom": "2027-01-12", "cacheWritePricePerMillion": 5.00 }
       ],
       "supportsImageInput": true,
       "supportsVideoInput": true,
@@ -86,6 +90,9 @@
       "toolCallPricesPerThousand": { "google_search": 14.0, "google_maps": 14.0 },
       "cacheReadPricePerMillion": 0.075,
       "serviceTierMultipliers": { "Batch": 0.5, "Flex": 0.5, "Fast": 1.8 },
+      "scheduledPrices": [
+        { "effectiveFrom": "2027-01-12", "cacheWritePricePerMillion": 1.875 }
+      ],
       "supportsToolCalling": true,
       "promptCachingMode": "Automatic",
       "toolCallingFormat": "Gemini",
@@ -106,6 +113,9 @@
       "toolCallPricesPerThousand": { "google_search": 14.0, "google_maps": 14.0 },
       "cacheReadPricePerMillion": 0.15,
       "serviceTierMultipliers": { "Batch": 0.5, "Flex": 0.5, "Fast": 1.8 },
+      "scheduledPrices": [
+        { "effectiveFrom": "2027-01-12", "cacheWritePricePerMillion": 3.75 }
+      ],
       "promptCachingMode": "Automatic",
       "toolCallingFormat": "Gemini",
       "aliases": [
