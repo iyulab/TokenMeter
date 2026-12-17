@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
-## [Unreleased]
+## [0.20.0] - 2026-12-17
 
 ### Added
 - **Gemini 4 cache writes are priced apart from 2027-01-12**: 1.25x the input rate — $5.00 for `gemini-4-argon` and `gemini-4-carbon`, $1.875 for
