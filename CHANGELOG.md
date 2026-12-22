@@ -6,6 +6,8 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-22
+
 ### Added
 - **Anthropic Claude Opus 5.6 and Sonnet 5.6** (`claude-opus-5-6`, `claude-sonnet-5-6`), at the rates of 5.5: $4.00 / $20.00 with cached input $0.20, and $2.00 / $10.00 with cached
   input $0.10. Before, both ids had no row and were unpriced.
