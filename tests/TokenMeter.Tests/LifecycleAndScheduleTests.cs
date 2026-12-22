@@ -38,7 +38,7 @@ public class LifecycleAndScheduleTests
         Assert.Equal(new DateOnly(2026, 9, 30), sonnet45.DeprecationDate);
         Assert.Equal(new DateOnly(2026, 11, 30), sonnet45.RetirementDate);
         Assert.Equal(ModelLifecycleStatus.Deprecated, sonnet45.GetLifecycleStatus(new DateOnly(2026, 10, 9)));
-        Assert.Equal("claude-sonnet-5-5", ModelCatalog.FindModel(sonnet45.ReplacementModelId)?.ModelId);
+        Assert.Equal("claude-sonnet-5-6", ModelCatalog.FindModel(sonnet45.ReplacementModelId)?.ModelId);
 
         var gpt4 = ModelCatalog.FindModel("gpt-4");
         Assert.NotNull(gpt4);

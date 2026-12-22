@@ -195,7 +195,7 @@ table you keep:
 
 ```csharp
 // The provider's latest generally available, not-deprecated model of a rung
-var model = ModelCatalog.Resolve("anthropic:balanced")?.Model;            // claude-sonnet-5-5 at the time of writing
+var model = ModelCatalog.Resolve("anthropic:balanced")?.Model;            // claude-sonnet-5-6 at the time of writing
 var same  = ModelCatalog.Resolve("Anthropic", CapabilityTier.Balanced);   // TierResolution: Model, Tier, Substituted, Id
 
 // A rung the vendor has no line for is null - not the neighbour. Say which way to look if you want one:

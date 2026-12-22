@@ -7,11 +7,16 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 ## [Unreleased]
 
 ### Added
+- **Anthropic Claude Opus 5.6 and Sonnet 5.6** (`claude-opus-5-6`, `claude-sonnet-5-6`), at the rates of 5.5: $4.00 / $20.00 with cached input $0.20, and $2.00 / $10.00 with cached
+  input $0.10. Before, both ids had no row and were unpriced.
 - **Google Gemini Helium** (`gemini-helium`, also served as `gemini-4-helium`; line `helium`, version 4.0): $1.50 / $7.50, cached input $0.075,
   1M context, 65,536 output; Batch and Flex 0.5x, Fast 1.8x, cache writes $1.875 from 2027-01-12. Before, both ids had no row and were unpriced.
 - **Google Gemini Nano Banana 3** (`gemini-nano-banana-3`): $1.50 / $7.50, image output $30.00.
 
 ### Changed
+- **`anthropic:advanced` resolves to `claude-opus-5-6` (before: `claude-opus-5-5`) and `anthropic:balanced` to `claude-sonnet-5-6` (before: `claude-sonnet-5-5`).** Sonnet 5.6
+  cannot turn thinking off, which 5.5 could.
+- **`claude-opus-4-5` is deprecated from 2026-11-23** and retires on 2027-01-22, with `claude-opus-5-6` as its replacement; the retired `claude-sonnet-4-5` now names `claude-sonnet-5-6`.
 - **Breaking: the Google tiers moved.** `google:entry` resolves to `gemini-helium` (before: `gemini-4-hydrogen`), which the vendor released as
   its successor, and `google:advanced` to `gemini-4-neon` (before: nothing) - the vendor places Neon above Helium and names Carbon as the step after it.
   Gemini 4 Hydrogen has no tier any more; its row and prices are unchanged. Migration: name `gemini-4-hydrogen` where you want to stay on it.

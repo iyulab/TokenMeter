@@ -22,8 +22,8 @@ public class CapabilityTierTests
 
     [Theory]
     [InlineData("Anthropic", CapabilityTier.Entry, "claude-haiku-5-5")]
-    [InlineData("Anthropic", CapabilityTier.Balanced, "claude-sonnet-5-5")]
-    [InlineData("Anthropic", CapabilityTier.Advanced, "claude-opus-5-5")]
+    [InlineData("Anthropic", CapabilityTier.Balanced, "claude-sonnet-5-6")]
+    [InlineData("Anthropic", CapabilityTier.Advanced, "claude-opus-5-6")]
     [InlineData("Anthropic", CapabilityTier.Frontier, "claude-fable-5-2")]
     [InlineData("OpenAI", CapabilityTier.Entry, "gpt-6-luna")]
     [InlineData("OpenAI", CapabilityTier.Balanced, "gpt-6.1-terra")]
@@ -68,7 +68,7 @@ public class CapabilityTierTests
         var resolution = ModelCatalog.Resolve("Anthropic", CapabilityTier.Basic, Options(TierFallback.Higher));
 
         Assert.NotNull(resolution);
-        Assert.Equal("claude-sonnet-5-5", resolution.Model.ModelId);
+        Assert.Equal("claude-sonnet-5-6", resolution.Model.ModelId);
         Assert.Equal(CapabilityTier.Balanced, resolution.Tier);
         Assert.True(resolution.Substituted);
     }
@@ -79,7 +79,7 @@ public class CapabilityTierTests
         var resolution = ModelCatalog.Resolve("Anthropic", CapabilityTier.Balanced, Options(TierFallback.Lower));
 
         Assert.NotNull(resolution);
-        Assert.Equal("claude-sonnet-5-5", resolution.Model.ModelId);
+        Assert.Equal("claude-sonnet-5-6", resolution.Model.ModelId);
         Assert.False(resolution.Substituted);
     }
 
@@ -110,7 +110,7 @@ public class CapabilityTierTests
     [Fact]
     public void Resolve_Alias_ReadsProviderAndRung_CaseInsensitively()
     {
-        Assert.Equal("claude-sonnet-5-5", ModelCatalog.Resolve("anthropic:balanced", Options())?.Model.ModelId);
+        Assert.Equal("claude-sonnet-5-6", ModelCatalog.Resolve("anthropic:balanced", Options())?.Model.ModelId);
         Assert.Equal("gpt-6.3-astra", ModelCatalog.Resolve("OpenAI:FRONTIER", Options())?.Model.ModelId);
     }
 
@@ -189,7 +189,7 @@ public class CapabilityTierTests
     {
         var anthropic = ModelCatalog.List(new ModelQuery { Scope = ModelListScope.LatestPerTier, Provider = "Anthropic", AsOf = AsOf });
 
-        Assert.Equal(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"],
+        Assert.Equal(["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2"],
             anthropic.Select(m => m.ModelId));
         Assert.Equal([CapabilityTier.Entry, CapabilityTier.Balanced, CapabilityTier.Advanced, CapabilityTier.Frontier],
             anthropic.Select(m => m.Tier!.Value));

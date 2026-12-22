@@ -1,6 +1,6 @@
 {
   "provider": "Anthropic",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-22",
   "lines": { "haiku": "entry", "sonnet": "balanced", "opus": "advanced", "fable": "frontier", "mythos": "frontier" },
   "models": [
     {
@@ -225,6 +225,43 @@
       ]
     },
     {
+      "modelId": "claude-opus-5-6",
+      "line": "opus",
+      "version": "5.6",
+      "displayName": "Claude Opus 5.6",
+      "modelType": "Chat",
+      "isInstructTuned": true,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePerMillion": 4.00,
+      "outputPricePerMillion": 20.00,
+      "serviceTierMultipliers": { "Batch": 0.5, "Fast": 2.0 },
+      "regionalMultipliers": { "us": 1.1 },
+      "toolCallPricesPerThousand": { "web_search": 10.0 },
+      "cacheReadPricePerMillion": 0.20,
+      "cacheWritePricePerMillion": 5.00,
+      "cacheWritePrices": [
+        { "ttl": "5m", "pricePerMillion": 5.00 },
+        { "ttl": "1h", "pricePerMillion": 8.00 }
+      ],
+      "supportsImageInput": true,
+      "supportsDocumentInput": true,
+      "supportsToolCalling": true,
+      "supportsParallelToolCalling": true,
+      "supportsStructuredOutput": true,
+      "supportsJsonMode": true,
+      "supportsStreaming": true,
+      "promptCachingMode": "Explicit",
+      "supportsStopSequences": true,
+      "supportsMcpToolUse": true,
+      "reasoningMode": "Always",
+      "thinkingFormat": "Block",
+      "toolCallingFormat": "Anthropic",
+      "aliases": [
+        { "pattern": "claude-opus-5-6", "type": "contains" }
+      ]
+    },
+    {
       "modelId": "claude-opus-5-5",
       "line": "opus",
       "version": "5.5",
@@ -368,6 +405,44 @@
       "aliases": [
         { "pattern": "claude-opus-4-7", "type": "contains" },
         { "pattern": "claude-opus-4.7", "type": "contains" }
+      ]
+    },
+    {
+      "modelId": "claude-sonnet-5-6",
+      "line": "sonnet",
+      "version": "5.6",
+      "displayName": "Claude Sonnet 5.6",
+      "modelType": "Chat",
+      "isInstructTuned": true,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePerMillion": 2.00,
+      "outputPricePerMillion": 10.00,
+      "serviceTierMultipliers": { "Batch": 0.5 },
+      "regionalMultipliers": { "us": 1.1 },
+      "toolCallPricesPerThousand": { "web_search": 10.0 },
+      "cacheReadPricePerMillion": 0.10,
+      "cacheWritePricePerMillion": 2.50,
+      "cacheWritePrices": [
+        { "ttl": "5m", "pricePerMillion": 2.5 },
+        { "ttl": "1h", "pricePerMillion": 4.00 }
+      ],
+      "supportsImageInput": true,
+      "supportsDocumentInput": true,
+      "supportsToolCalling": true,
+      "supportsParallelToolCalling": true,
+      "supportsStructuredOutput": true,
+      "supportsJsonMode": true,
+      "supportsStreaming": true,
+      "promptCachingMode": "Explicit",
+      "supportsStopSequences": true,
+      "supportsMcpToolUse": true,
+      "reasoningMode": "Always",
+      "thinkingFormat": "Block",
+      "toolCallingFormat": "Anthropic",
+      "aliases": [
+        { "pattern": "claude-sonnet-5-6", "type": "contains" },
+        { "pattern": "claude-sonnet-5.6", "type": "contains" }
       ]
     },
     {
@@ -571,6 +646,9 @@
       "line": "opus",
       "version": "4.5",
       "displayName": "Claude 4.5 Opus",
+      "deprecationDate": "2026-11-23",
+      "retirementDate": "2027-01-22",
+      "replacementModelId": "claude-opus-5-6",
       "modelType": "Chat",
       "isInstructTuned": true,
       "contextWindow": 200000,
@@ -657,7 +735,7 @@
       "displayName": "Claude 4.5 Sonnet",
       "deprecationDate": "2026-09-30",
       "retirementDate": "2026-11-30",
-      "replacementModelId": "claude-sonnet-5-5",
+      "replacementModelId": "claude-sonnet-5-6",
       "modelType": "Chat",
       "isInstructTuned": true,
       "contextWindow": 200000,

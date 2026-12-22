@@ -1,6 +1,6 @@
 Anthropic	entry	claude-haiku-5-5
-Anthropic	balanced	claude-sonnet-5-5
-Anthropic	advanced	claude-opus-5-5
+Anthropic	balanced	claude-sonnet-5-6
+Anthropic	advanced	claude-opus-5-6
 Anthropic	frontier	claude-fable-5-2
 Google	entry	gemini-helium
 Google	advanced	gemini-4-neon
