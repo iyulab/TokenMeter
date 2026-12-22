@@ -93,13 +93,13 @@ public class UnifiedCostTests
     [Fact]
     public void Gemini_pro_prompts_over_200k_pay_the_long_context_rates()
     {
-        var model = ModelCatalog.FindModel("gemini-2.5-pro", AliasMatchType.Exact)!;
+        var model = ModelCatalog.FindModel("gemini-3.1-pro-preview", AliasMatchType.Exact)!;
 
         var shortPrompt = model.CalculateCost(new TokenCounts { InputTokens = 200_000, OutputTokens = 1_000_000 });
         var longPrompt = model.CalculateCost(new TokenCounts { InputTokens = 200_001, OutputTokens = 1_000_000 });
 
-        Assert.Equal(0.2m * 1.25m + 10m, shortPrompt);
-        Assert.Equal(0.200001m * 2.50m + 15m, longPrompt);
+        Assert.Equal(0.2m * 2.00m + 12m, shortPrompt);
+        Assert.Equal(0.200001m * 4.00m + 18m, longPrompt);
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public class ProviderFreshnessTests
 
         Assert.All(dates, d => Assert.NotNull(d));
         Assert.Equal(ModelCatalog.LastUpdated, dates.Max());
-        Assert.Equal(new DateOnly(2026, 11, 19), ModelCatalog.GetLastUpdated("Google"));
+        Assert.Equal(new DateOnly(2026, 12, 22), ModelCatalog.GetLastUpdated("Google"));
         Assert.Null(ModelCatalog.GetLastUpdated("no-such-provider"));
     }
 }

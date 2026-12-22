@@ -1,7 +1,7 @@
 {
   "provider": "Google",
-  "lastUpdated": "2026-11-19",
-  "lines": { "hydrogen": "entry", "carbon": "frontier" },
+  "lastUpdated": "2026-12-22",
+  "lines": { "helium": "entry", "neon": "advanced", "carbon": "frontier" },
   "models": [
     {
       "modelId": "gemini-4-argon",
@@ -75,6 +75,41 @@
       "toolCallingFormat": "Gemini",
       "aliases": [
         { "pattern": "gemini-4-carbon", "type": "contains" }
+      ]
+    },
+    {
+      "modelId": "gemini-helium",
+      "line": "helium",
+      "version": "4.0",
+      "displayName": "Gemini Helium",
+      "modelType": "Chat",
+      "isInstructTuned": true,
+      "contextWindow": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePerMillion": 1.50,
+      "outputPricePerMillion": 7.50,
+      "toolCallPricesPerThousand": { "google_search": 14.0, "google_maps": 14.0 },
+      "cacheReadPricePerMillion": 0.075,
+      "serviceTierMultipliers": { "Batch": 0.5, "Flex": 0.5, "Fast": 1.8 },
+      "scheduledPrices": [
+        { "effectiveFrom": "2027-01-12", "cacheWritePricePerMillion": 1.875 }
+      ],
+      "supportsImageInput": true,
+      "supportsVideoInput": true,
+      "supportsDocumentInput": true,
+      "supportsAudioInput": true,
+      "supportsToolCalling": true,
+      "supportsStructuredOutput": true,
+      "supportsStreaming": true,
+      "promptCachingMode": "Automatic",
+      "supportsStopSequences": true,
+      "reasoningMode": "Optional",
+      "thinkingFormat": "Block",
+      "toolCallingFormat": "Gemini",
+      "aliases": [
+        { "pattern": "gemini-4-helium", "type": "exact" },
+        { "pattern": "gemini-helium", "type": "contains" },
+        { "pattern": "gemini-4-helium", "type": "contains" }
       ]
     },
     {
@@ -457,17 +492,19 @@
     {
       "modelId": "gemini-2.5-pro",
       "displayName": "Gemini 2.5 Pro",
+      "deprecationDate": "2026-12-01",
+      "replacementModelId": "gemini-3.8-flash",
       "modelType": "Chat",
       "isInstructTuned": true,
       "contextWindow": 1048576,
       "maxOutputTokens": 65536,
-      "inputPricePerMillion": 1.25,
-      "outputPricePerMillion": 10.00,
-      "toolCallPricesPerThousand": { "google_search": { "price": 35.0, "unit": "request" }, "google_maps": { "price": 25.0, "unit": "request" } },
-      "cacheReadPricePerMillion": 0.125,
-      "cacheStoragePricePerMillionPerHour": 4.50,
-      "pricingTiers": [
-        { "axis": "ContextLength", "minContextLengthTokens": 200001, "inputPricePerMillion": 2.50, "outputPricePerMillion": 15.00, "cacheReadPricePerMillion": 0.25 }
+      "inputPricePerMillion": 0.75,
+      "outputPricePerMillion": 3.75,
+      "toolCallPricesPerThousand": { "google_search": 14.0, "google_maps": 14.0 },
+      "cacheReadPricePerMillion": 0.075,
+      "cacheStoragePricePerMillionPerHour": 0.50,
+      "scheduledPrices": [
+        { "effectiveFrom": "2027-01-01", "inputPricePerMillion": 1.50, "outputPricePerMillion": 7.50, "cacheReadPricePerMillion": 0.15, "cacheStoragePricePerMillionPerHour": 1.00 }
       ],
       "supportsImageInput": true,
       "supportsVideoInput": true,
@@ -521,16 +558,17 @@
     {
       "modelId": "gemini-2.5-flash",
       "displayName": "Gemini 2.5 Flash",
+      "deprecationDate": "2026-12-01",
+      "replacementModelId": "gemini-3.5-flash-lite",
       "modelType": "Chat",
       "isInstructTuned": true,
       "contextWindow": 1048576,
       "maxOutputTokens": 65536,
       "inputPricePerMillion": 0.30,
       "outputPricePerMillion": 2.50,
-      "toolCallPricesPerThousand": { "google_search": { "price": 35.0, "unit": "request" }, "google_maps": { "price": 25.0, "unit": "request" } },
+      "toolCallPricesPerThousand": { "google_search": 14.0, "google_maps": 14.0 },
       "cacheReadPricePerMillion": 0.03,
       "cacheStoragePricePerMillionPerHour": 1.00,
-      "modalityPrices": { "input": { "audio": 1.00 }, "cacheRead": { "audio": 0.10 } },
       "supportsImageInput": true,
       "supportsVideoInput": true,
       "supportsDocumentInput": true,
@@ -656,6 +694,20 @@
       "aliases": [
         { "pattern": "gemini-1.5-flash", "type": "contains" },
         { "pattern": "gemini-1-5-flash", "type": "contains" }
+      ]
+    },
+    {
+      "modelId": "gemini-nano-banana-3",
+      "displayName": "Gemini Nano Banana 3",
+      "modelType": "ImageGeneration",
+      "inputPricePerMillion": 1.50,
+      "outputPricePerMillion": 7.50,
+      "modalityPrices": { "output": { "image": 30.00 } },
+      "supportsImageInput": true,
+      "supportsStreaming": true,
+      "toolCallingFormat": "Gemini",
+      "aliases": [
+        { "pattern": "gemini-nano-banana-3", "type": "contains" }
       ]
     },
     {

@@ -29,7 +29,8 @@ public class CapabilityTierTests
     [InlineData("OpenAI", CapabilityTier.Balanced, "gpt-6.1-terra")]
     [InlineData("OpenAI", CapabilityTier.Advanced, "gpt-6.2-sol")]
     [InlineData("OpenAI", CapabilityTier.Frontier, "gpt-6.3-astra")]
-    [InlineData("Google", CapabilityTier.Entry, "gemini-4-hydrogen")]
+    [InlineData("Google", CapabilityTier.Entry, "gemini-helium")]
+    [InlineData("Google", CapabilityTier.Advanced, "gemini-4-neon")]
     [InlineData("Google", CapabilityTier.Frontier, "gemini-4-carbon")]
     public void Resolve_ReturnsTheLatestModelOfTheTier(string provider, CapabilityTier tier, string expected)
     {
@@ -45,8 +46,8 @@ public class CapabilityTierTests
     [Theory]
     [InlineData("Anthropic", CapabilityTier.Basic)]
     [InlineData("OpenAI", CapabilityTier.Basic)]
-    [InlineData("Google", CapabilityTier.Balanced)] // Gemini 4 Neon is not placed on a rung yet
-    [InlineData("Google", CapabilityTier.Advanced)] // nor Gemini 4 Argon
+    [InlineData("Google", CapabilityTier.Basic)]
+    [InlineData("Google", CapabilityTier.Balanced)]
     public void Resolve_ARungWithoutAModel_IsNullNotTheNeighbour(string provider, CapabilityTier tier) =>
         Assert.Null(ModelCatalog.Resolve(provider, tier, Options()));
 
@@ -85,13 +86,13 @@ public class CapabilityTierTests
     [Fact]
     public void Resolve_Fallback_SkipsEveryEmptyRungUntilOneHoldsAModel()
     {
-        // Google has only the two ends placed: the rungs between them are empty.
-        var lower = ModelCatalog.Resolve("Google", CapabilityTier.Advanced, Options(TierFallback.Lower));
-        var higher = ModelCatalog.Resolve("Google", CapabilityTier.Balanced, Options(TierFallback.Higher));
+        // Google has nothing on the two rungs between Helium and Neon.
+        var lower = ModelCatalog.Resolve("Google", CapabilityTier.Balanced, Options(TierFallback.Lower));
+        var higher = ModelCatalog.Resolve("Google", CapabilityTier.Basic, Options(TierFallback.Higher));
 
-        Assert.Equal("gemini-4-hydrogen", lower?.Model.ModelId);
+        Assert.Equal("gemini-helium", lower?.Model.ModelId);
         Assert.True(lower?.Substituted);
-        Assert.Equal("gemini-4-carbon", higher?.Model.ModelId);
+        Assert.Equal("gemini-4-neon", higher?.Model.ModelId);
         Assert.True(higher?.Substituted);
     }
 
@@ -402,7 +403,7 @@ public class CapabilityTierTests
         ["Anthropic"] = new(@"^claude-(?:(?<line>haiku|sonnet|opus|fable|mythos)-(?<major>\d+)(?:-(?<minor>\d{1,2}))?|(?<major>\d)(?:-(?<minor>\d))?-(?<line>haiku|sonnet|opus)-\d{8})$",
             RegexOptions.CultureInvariant),
         ["OpenAI"] = new(@"^gpt-(?<major>\d+)(?:\.(?<minor>\d+))?-(?<line>luna|terra|sol|astra)$", RegexOptions.CultureInvariant),
-        ["Google"] = new(@"^gemini-(?<major>\d+)-(?<line>hydrogen|neon|carbon|argon)$", RegexOptions.CultureInvariant),
+        ["Google"] = new(@"^gemini-(?:(?<major>\d+)-)?(?<line>hydrogen|helium|neon|carbon|argon)$", RegexOptions.CultureInvariant),
     };
 
     [Fact]
@@ -423,10 +424,13 @@ public class CapabilityTierTests
                 }
 
                 matched++;
+                Assert.Equal(match.Groups["line"].Value, model.Line);
+                if (!match.Groups["major"].Success)
+                    continue; // the vendor names it without a generation (gemini-helium): the id says the line only
+
                 var expected = new Version(
                     int.Parse(match.Groups["major"].Value, System.Globalization.CultureInfo.InvariantCulture),
                     match.Groups["minor"].Success ? int.Parse(match.Groups["minor"].Value, System.Globalization.CultureInfo.InvariantCulture) : 0);
-                Assert.Equal(match.Groups["line"].Value, model.Line);
                 Assert.Equal(expected, model.Version);
             }
 

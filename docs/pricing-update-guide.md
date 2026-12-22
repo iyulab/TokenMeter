@@ -183,7 +183,7 @@ from the id:
   neither field.
 - `"availability": "preview"` for a preview model, `"restricted"` for a model only cleared accounts can call (default: general).
 - A **new line** goes in the provider's `"lines"` table (`"name": "rung"`, rung one of `entry` / `basic` / `balanced` /
-  `advanced` / `frontier`), or stays out of it when the vendor does not say where it sits (as Gemini 4 Neon and Argon). A rung
+  `advanced` / `frontier`), or stays out of it when the vendor does not say where it sits (or when a newer line has taken its place, as Helium did Gemini 4 Hydrogen's). A rung
   is the line's *current position*: a vendor that repositions a line (OpenAI moved Sol from flagship to a lower-cost model) is
   one edit to this table.
 - **What an alias resolves to is a promise.** When a refresh changes the latest model of a rung (a new generation, a moved

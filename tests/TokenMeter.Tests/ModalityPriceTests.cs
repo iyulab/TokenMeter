@@ -11,11 +11,11 @@ public class ModalityPriceTests
     [Fact]
     public void AudioInput_IsPricedAtTheAudioRate_TheRestAtTheTextRate()
     {
-        var flash = ModelCatalog.FindModel("gemini-2.5-flash", AliasMatchType.Exact);
+        var flash = ModelCatalog.FindModel("gemini-2.5-flash-lite", AliasMatchType.Exact);
         Assert.NotNull(flash);
 
-        // 1M input of which 400K audio: 600K x 0.30 + 400K x 1.00 = 0.58; 1M cache reads of which 500K audio:
-        // 500K x 0.03 + 500K x 0.10 = 0.065.
+        // 1M input of which 400K audio: 600K x 0.10 + 400K x 0.30 = 0.18; 1M cache reads of which 500K audio:
+        // 500K x 0.01 + 500K x 0.03 = 0.02.
         var usage = new TokenCounts
         {
             InputTokens = 1_000_000,
@@ -24,9 +24,9 @@ public class ModalityPriceTests
             CacheReadTokensByModality = new Dictionary<TokenModality, int> { [TokenModality.Audio] = 500_000 },
         };
 
-        Assert.Equal(0.58m + 0.065m, flash.CalculateCost(usage));
+        Assert.Equal(0.18m + 0.02m, flash.CalculateCost(usage));
         // Without the breakdown the same request is priced at the text rate — the under-count the breakdown removes.
-        Assert.Equal(0.30m + 0.03m, flash.CalculateCost(usage with { InputTokensByModality = null, CacheReadTokensByModality = null }));
+        Assert.Equal(0.10m + 0.01m, flash.CalculateCost(usage with { InputTokensByModality = null, CacheReadTokensByModality = null }));
     }
 
     [Fact]
@@ -70,16 +70,16 @@ public class ModalityPriceTests
     [Fact]
     public void AModalityTheModelDoesNotPriceApart_StaysAtTheBaseRate()
     {
-        var pro = ModelCatalog.FindModel("gemini-2.5-pro", AliasMatchType.Exact);
+        var pro = ModelCatalog.FindModel("gemini-3.1-pro-preview", AliasMatchType.Exact);
         Assert.NotNull(pro);
-        // 100K tokens, under the 200K tier: 100K x 1.25.
+        // 100K tokens, under the 200K tier: 100K x 2.00.
         var usage = new TokenCounts
         {
             InputTokens = 100_000,
             InputTokensByModality = new Dictionary<TokenModality, int> { [TokenModality.Audio] = 100_000 },
         };
 
-        Assert.Equal(0.125m, pro.CalculateCost(usage));
+        Assert.Equal(0.2m, pro.CalculateCost(usage));
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public class ModalityPriceTests
         // ai.google.dev pricing page (Standard), 2026-10-10: (audio input, audio cache read).
         var expected = new Dictionary<string, (decimal, decimal)>
         {
-            ["gemini-2.5-flash"] = (1.00m, 0.10m), ["gemini-2.5-flash-lite"] = (0.30m, 0.03m),
+            ["gemini-2.5-flash-lite"] = (0.30m, 0.03m),
             ["gemini-3-flash-preview"] = (1.00m, 0.10m), ["gemini-3.1-flash-lite"] = (0.50m, 0.05m),
         };
         foreach (var (id, (input, read)) in expected)

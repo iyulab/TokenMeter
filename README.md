@@ -151,7 +151,7 @@ specific UTC windows (DeepSeek). `ModelInfo.PricingTiers` carries those bands; p
 tiers, reproduces the representative-rate calculation exactly — existing callers are unaffected.
 `ContextLengthTokens` is the request's **prompt** length — every input token, cache reads and writes included — which is
 how the vendors decide the tier; `CalculateCost(TokenCounts, …)` computes it for you. A tier can carry its own cache
-read and write prices (Claude Haiku 5.5 over 100K, Gemini 2.5 Pro / 3.1 Pro Preview over 200K).
+read and write prices (Claude Haiku 5.5 over 100K, Gemini 3.1 Pro Preview over 200K).
 
 ```csharp
 var model = ModelCatalog.FindModel("grok-4.6");
@@ -188,7 +188,7 @@ var providers = ModelCatalog.GetProviderNames();
 
 ### Capability Tiers
 
-Every vendor names its lines differently (Haiku–Sonnet–Opus–Fable, Luna–Terra–Sol–Astra, Hydrogen–Neon–Carbon–Argon) and
+Every vendor names its lines differently (Haiku–Sonnet–Opus–Fable, Luna–Terra–Sol–Astra, Helium–Neon–Carbon) and
 ships new generations of each. The catalog places each line on one five-rung scale — `entry < basic < balanced < advanced <
 frontier` — and a model has a `Line` and a `Version`, so "the latest `balanced` model" is a rule over the catalog, not a
 table you keep:
@@ -214,8 +214,8 @@ var every  = ModelCatalog.List(new ModelQuery { Scope = ModelListScope.All, Prov
 - A rung is a line's **current position at its vendor**, so every version of a line shares it, and the scale is ordered
   *inside* one provider only — `balanced` at one vendor is not "as good as" `balanced` at another.
 - A move of what an alias resolves to (a new generation, a line that changes rung) is announced in the CHANGELOG.
-- Anthropic, OpenAI and Google are placed; the others carry no lines yet. Google's Neon and Argon are not placed because
-  the vendor documents no order for them. Models only cleared accounts can call (Anthropic Mythos) are `Restricted`: they
+- Anthropic, OpenAI and Google are placed; the others carry no lines yet. Google's Hydrogen and Argon are not placed: the vendor
+  names Helium and Carbon as their successors. Models only cleared accounts can call (Anthropic Mythos) are `Restricted`: they
   are never "the latest" of a rung.
 - `FindModel` does not resolve rungs or line names — it prices a concrete id and refuses to cross a version number.
   Resolve a rung first, then price `resolution.Model`.

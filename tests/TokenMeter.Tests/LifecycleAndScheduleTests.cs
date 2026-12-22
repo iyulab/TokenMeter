@@ -97,7 +97,7 @@ public class LifecycleAndScheduleTests
     [Fact]
     public void CalculateCacheStorageCost_IsTokensTimesHoursTimesTheRate()
     {
-        var pro = ModelCatalog.FindModel("gemini-2.5-pro", AliasMatchType.Exact);
+        var pro = ModelCatalog.FindModel("gemini-3.1-pro-preview", AliasMatchType.Exact);
         Assert.NotNull(pro);
         Assert.Equal(4.50m, pro.CacheStoragePricePerMillionPerHour);
 
@@ -122,6 +122,7 @@ public class LifecycleAndScheduleTests
     [InlineData("gemini-4-argon", 4.00, 5.00)]
     [InlineData("gemini-4-carbon", 4.00, 5.00)]
     [InlineData("gemini-4-hydrogen", 1.50, 1.875)]
+    [InlineData("gemini-helium", 1.50, 1.875)]
     [InlineData("gemini-4-neon", 3.00, 3.75)]
     public void Gemini4_ChargesCacheWritesApart_FromTheAnnouncedDate(string modelId, double input, double write)
     {
@@ -201,6 +202,48 @@ public class LifecycleAndScheduleTests
     }
 
     [Fact]
+    public void GeminiHelium_CarriesItsOwnRateCard_UnderBothServedIds()
+    {
+        // Vendor pricing page (Standard / Batch / Flex / Priority), read 2026-12-22: $1.50 input / $7.50 output (thinking included) /
+        // cached $0.075; Batch and Flex $0.75 / $3.75; Priority $2.70 / $13.50 (1.8x). The API serves it as gemini-helium
+        // and as gemini-4-helium, and answers both with modelVersion gemini-helium.
+        var model = ModelCatalog.FindModel("gemini-helium", AliasMatchType.Exact);
+        Assert.NotNull(model);
+        Assert.Same(model, ModelCatalog.FindModel("gemini-4-helium", AliasMatchType.Exact));
+        Assert.Equal(1_048_576, model.ContextWindow);
+
+        var usage = new TokenCounts { InputTokens = 1_000_000, OutputTokens = 1_000_000, CacheReadTokens = 1_000_000 };
+        Assert.Equal(9.075m, model.CalculateCost(usage));
+        Assert.Equal(9.075m / 2, model.CalculateCost(usage, new CostContext { ServiceTier = ServiceTier.Batch }));
+        Assert.Equal(9.075m / 2, model.CalculateCost(usage, new CostContext { ServiceTier = ServiceTier.Flex }));
+        Assert.Equal(2.70m + 13.50m + 0.135m, model.CalculateCost(usage, new CostContext { ServiceTier = ServiceTier.Fast }));
+        Assert.Equal("gemini-helium", ModelCatalog.FindModelMatch("models/gemini-4-helium-001")!.Model.ModelId);
+    }
+
+    [Theory]
+    [InlineData("gemini-2.5-pro", "gemini-3.8-flash")]
+    [InlineData("gemini-2.5-flash", "gemini-3.5-flash-lite")]
+    public void AModelTheVendorRoutesToAnother_CostsWhatTheOtherCosts(string modelId, string billedAs)
+    {
+        // Vendor deprecations page: from 2026-12-01 these ids are answered by the replacement, at its rates, grounding included.
+        var routed = ModelCatalog.FindModel(modelId, AliasMatchType.Exact)!;
+        var target = ModelCatalog.FindModel(billedAs, AliasMatchType.Exact)!;
+        var usage = new TokenCounts
+        {
+            InputTokens = 300_000,
+            InputTokensByModality = new Dictionary<TokenModality, int> { [TokenModality.Audio] = 100_000 },
+            OutputTokens = 50_000,
+            CacheReadTokens = 100_000,
+            ToolCalls = new Dictionary<string, int> { ["google_search"] = 3, ["google_maps"] = 2 },
+        };
+
+        foreach (var date in new[] { new DateOnly(2026, 12, 22), new DateOnly(2027, 1, 1) })
+            Assert.Equal(target.CalculateCost(usage, new CostContext { Date = date }), routed.CalculateCost(usage, new CostContext { Date = date }));
+        Assert.Equal(billedAs, routed.ReplacementModelId);
+        Assert.Equal(ModelLifecycleStatus.Deprecated, routed.GetLifecycleStatus(new DateOnly(2026, 12, 1)));
+    }
+
+    [Fact]
     public void Gemini4Neon_CarriesItsOwnRateCard_AndEveryServiceTier()
     {
         // aistudio.google.com/docs/pricing (Standard / Batch / Flex / Priority), read 2026-11-19: $3.00 input / $15.00 output
@@ -247,12 +290,12 @@ public class LifecycleAndScheduleTests
     [Fact]
     public void GeminiModels_WithExplicitCaching_CarryTheirStorageRate()
     {
-        // ai.google.dev pricing page (Standard), 2026-10-10.
+        // Vendor pricing page (Standard), 2026-12-22. gemini-2.5-pro and gemini-2.5-flash are answered and billed as their replacements.
         var expected = new Dictionary<string, decimal>
         {
             ["gemini-3.8-flash"] = 0.50m, ["gemini-3.6-flash"] = 0.50m, ["gemini-3.5-flash-lite"] = 1.00m,
             ["gemini-3.1-flash-lite"] = 1.00m, ["gemini-3.1-pro-preview"] = 4.50m, ["gemini-3-flash-preview"] = 1.00m,
-            ["gemini-2.5-pro"] = 4.50m, ["gemini-2.5-flash"] = 1.00m, ["gemini-2.5-flash-lite"] = 1.00m,
+            ["gemini-2.5-pro"] = 0.50m, ["gemini-2.5-flash"] = 1.00m, ["gemini-2.5-flash-lite"] = 1.00m,
         };
         var actual = expected.Keys.ToDictionary(id => id, id => ModelCatalog.FindModel(id, AliasMatchType.Exact)?.CacheStoragePricePerMillionPerHour);
         Assert.Equal(expected.ToDictionary(kv => kv.Key, kv => (decimal?)kv.Value), actual);

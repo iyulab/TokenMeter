@@ -2,7 +2,8 @@ Anthropic	entry	claude-haiku-5-5
 Anthropic	balanced	claude-sonnet-5-5
 Anthropic	advanced	claude-opus-5-5
 Anthropic	frontier	claude-fable-5-2
-Google	entry	gemini-4-hydrogen
+Google	entry	gemini-helium
+Google	advanced	gemini-4-neon
 Google	frontier	gemini-4-carbon
 OpenAI	entry	gpt-6-luna
 OpenAI	balanced	gpt-6.1-terra

@@ -18,7 +18,7 @@ public class ToolFeeTests
     [Fact]
     public void Gemini_2_5_search_grounding_is_one_fee_per_grounded_request_however_many_queries_ran()
     {
-        var model = ModelCatalog.FindModel("gemini-2.5-flash", AliasMatchType.Exact)!;
+        var model = ModelCatalog.FindModel("gemini-2.5-flash-lite", AliasMatchType.Exact)!;
 
         // $35 / 1,000 grounded prompts: three queries in one request are one prompt.
         Assert.Equal(model.CalculateCost(Usage) + 0.035m, model.CalculateCost(WithSearches("google_search", 3)));
@@ -38,7 +38,7 @@ public class ToolFeeTests
     [Fact]
     public void Gemini_2_5_maps_grounding_is_one_fee_per_grounded_request()
     {
-        var model = ModelCatalog.FindModel("gemini-2.5-pro", AliasMatchType.Exact)!;
+        var model = ModelCatalog.FindModel("gemini-2.5-flash-lite", AliasMatchType.Exact)!;
 
         // $25 / 1,000 grounded prompts.
         Assert.Equal(model.CalculateCost(Usage) + 0.025m, model.CalculateCost(WithSearches("google_maps", 2)));
@@ -64,10 +64,10 @@ public class ToolFeeTests
         Assert.NotEmpty(fees);
         foreach (var (modelId, fee) in fees)
         {
-            var perRequest = fee.Tool is "google_search" or "google_maps" && modelId.StartsWith("gemini-2.5-", StringComparison.Ordinal);
+            var perRequest = fee.Tool is "google_search" or "google_maps" && modelId == "gemini-2.5-flash-lite";
             Assert.True(fee.Unit == (perRequest ? ToolFeeUnit.Request : ToolFeeUnit.Call), $"{modelId} {fee.Tool}: {fee.Unit}");
         }
-        Assert.Equal(6, fees.Count(f => f.Fee.Unit == ToolFeeUnit.Request));
+        Assert.Equal(2, fees.Count(f => f.Fee.Unit == ToolFeeUnit.Request));
     }
 
     [Fact]
