@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
-## [Unreleased]
+## [0.22.0] - 2026-12-24
 
 ### Added
 - **`ModelInfo.GetPriceDateStatus(date)` says whether the catalog's prices are the ones of that day.** The catalog keeps no past prices, so a
