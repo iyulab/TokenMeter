@@ -45,9 +45,17 @@ internal static class ModelInfoLoader
         var aliasRules = new List<AliasRule>();
         var lines = ToLines(json.Lines);
 
+        // A missing or malformed date leaves the provider undated rather than throwing:
+        // the loader only fails on unreadable JSON, and an undated provider is reported as
+        // stale by the catalog. Completeness is enforced by the test suite.
+        DateOnly? lastUpdated =
+            DateOnly.TryParse(json.LastUpdated, System.Globalization.CultureInfo.InvariantCulture, out var parsed)
+                ? parsed
+                : null;
+
         foreach (var m in json.Models)
         {
-            var info = ToModelInfo(m, json.Provider);
+            var info = ToModelInfo(m, json.Provider) with { PricesVerifiedOn = lastUpdated };
             if (info.Line is { } line && lines.TryGetValue(line, out var tier))
                 info = info with { Tier = tier };
             models[m.ModelId] = info;
@@ -68,14 +76,6 @@ internal static class ModelInfoLoader
                 });
             }
         }
-
-        // A missing or malformed date leaves the provider undated rather than throwing:
-        // the loader only fails on unreadable JSON, and an undated provider is reported as
-        // stale by the catalog. Completeness is enforced by the test suite.
-        DateOnly? lastUpdated =
-            DateOnly.TryParse(json.LastUpdated, System.Globalization.CultureInfo.InvariantCulture, out var parsed)
-                ? parsed
-                : null;
 
         return new ProviderData(json.Provider, models, aliasRules, lastUpdated, lines);
     }
@@ -168,6 +168,7 @@ internal static class ModelInfoLoader
             })
             .OrderBy(p => p.EffectiveFrom)
             .ToList(),
+        PricesSince = ParseDate(j.PricesSince),
         DeprecationDate = ParseDate(j.DeprecationDate),
         RetirementDate = ParseDate(j.RetirementDate),
         ReplacementModelId = j.ReplacementModelId,

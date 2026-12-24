@@ -387,6 +387,55 @@ public class LifecycleAndScheduleTests
 
     #endregion
 
+    #region Price date
+
+    [Theory]
+    [InlineData("2026-11-30", PriceDateStatus.BeforeCurrentPrices)]
+    [InlineData("2026-12-01", PriceDateStatus.InEffect)]
+    [InlineData("2027-01-01", PriceDateStatus.InEffect)]
+    public void GetPriceDateStatus_AModelWhosePricesChanged_SaysWhichDatesTheyCover(string date, PriceDateStatus expected)
+        => Assert.Equal(expected, ModelCatalog.FindModel("gemini-2.5-pro")!.GetPriceDateStatus(DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture)));
+
+    [Fact]
+    public void GetPriceDateStatus_NoRecordedChange_IsUnknownBeforeTheDayThePricesWereRead()
+    {
+        var model = new ModelInfo { ModelId = "m", InputPricePerMillion = 1m, OutputPricePerMillion = 1m };
+        Assert.Equal(PriceDateStatus.Unknown, model.GetPriceDateStatus(new DateOnly(2026, 6, 1)));
+
+        var read = model with { PricesVerifiedOn = new DateOnly(2026, 6, 1) };
+        Assert.Equal(PriceDateStatus.Unknown, read.GetPriceDateStatus(new DateOnly(2026, 5, 31)));
+        Assert.Equal(PriceDateStatus.InEffect, read.GetPriceDateStatus(new DateOnly(2026, 6, 1)));
+    }
+
+    [Fact]
+    public void GetPriceDateStatus_AnAnnouncedChange_CoversItsOwnDates_AndLeavesEarlierOnesAsTheyWere()
+    {
+        var model = new ModelInfo
+        {
+            ModelId = "m",
+            InputPricePerMillion = 1m,
+            OutputPricePerMillion = 1m,
+            ScheduledPrices = [new ScheduledPrice { EffectiveFrom = new DateOnly(2026, 9, 1), InputPricePerMillion = 2m }],
+        };
+
+        Assert.Equal(PriceDateStatus.InEffect, model.GetPriceDateStatus(new DateOnly(2026, 9, 1)));
+        Assert.Equal(PriceDateStatus.Unknown, model.GetPriceDateStatus(new DateOnly(2026, 8, 31)));
+        // The rates of September asked about August: they had not started.
+        Assert.Equal(PriceDateStatus.BeforeCurrentPrices, model.AsOf(new DateOnly(2026, 9, 1)).GetPriceDateStatus(new DateOnly(2026, 8, 31)));
+    }
+
+    [Fact]
+    public void EveryCatalogModel_KnowsWhenItsPricesWereRead_AndNoneChangedAfterThat()
+    {
+        foreach (var model in AllModels())
+        {
+            Assert.Equal(ModelCatalog.GetLastUpdated(model.Provider!), model.PricesVerifiedOn);
+            Assert.True(model.PricesSince is null || model.PricesSince <= model.PricesVerifiedOn, model.ModelId);
+        }
+    }
+
+    #endregion
+
     #region Data — every new entry in the embedded JSON loads
 
     [Fact]
@@ -402,7 +451,7 @@ public class LifecycleAndScheduleTests
             {
                 var id = model.GetProperty("modelId").GetString()!;
                 var loaded = ModelCatalog.FindModel(id, AliasMatchType.Exact);
-                foreach (var (field, value) in new[] { ("deprecationDate", loaded?.DeprecationDate), ("retirementDate", loaded?.RetirementDate) })
+                foreach (var (field, value) in new[] { ("deprecationDate", loaded?.DeprecationDate), ("retirementDate", loaded?.RetirementDate), ("pricesSince", loaded?.PricesSince) })
                 {
                     if (model.TryGetProperty(field, out _) && value is null)
                         problems.Add($"{id}: {field} does not parse");

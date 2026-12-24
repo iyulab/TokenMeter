@@ -105,6 +105,10 @@ internal sealed class ModelInfoJson
     [JsonPropertyName("scheduledPrices")]
     public List<ScheduledPriceJson>? ScheduledPrices { get; set; }
 
+    /// <summary>ISO-8601 date (yyyy-MM-dd), UTC — the first day the row's prices are known to apply after a change.</summary>
+    [JsonPropertyName("pricesSince")]
+    public string? PricesSince { get; set; }
+
     // Lifecycle — ISO-8601 dates (yyyy-MM-dd) as the vendor publishes them for its own API.
     [JsonPropertyName("deprecationDate")]
     public string? DeprecationDate { get; set; }

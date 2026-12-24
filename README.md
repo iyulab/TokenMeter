@@ -41,6 +41,7 @@ no DI extension or setup call. Register `ICostCalculator` yourself if you want i
 | Explicit-cache storage cost | `ModelInfo.CalculateCacheStorageCost(tokens, storedFor, date)` | Models with `CacheStoragePricePerMillionPerHour` |
 | Lifecycle (deprecated / retired / successor) | `ModelInfo.GetLifecycleStatus(asOf)`, `ReplacementModelId` | Anthropic, OpenAI, Google |
 | Custom / self-hosted models | `CostCalculator.Default()`, `Default(AliasMatchType)`, `CustomOnly()`, `RegisterModel(ModelInfo)` | Registered models win by exact id |
+| Is this the price of that day? | `ModelInfo.GetPriceDateStatus(date)` (`InEffect` / `BeforeCurrentPrices` / `Unknown`) | Ask before pricing a past call — see [Pricing Past Calls](#pricing-past-calls) |
 | Data freshness | `ModelCatalog.LastUpdated`, `GetLastUpdated(provider)`, `DataAgeDays`, `IsDataStale(maxAgeDays = 90)` | Always on |
 | Price provenance | `ModelInfo.PriceSource` (`Official` / `ThirdParty`) | See [Price Source](#price-source) |
 
@@ -280,6 +281,8 @@ var strict = CostCalculator.Default(AliasMatchType.Exact);
 | `ToolCallPrices` | Fees for server-side tools (web search, file search, Gemini Search grounding), each with its `Unit`: `ToolFeeUnit.Call` (every search or query the response reports is billed — Anthropic and OpenAI web search, Gemini 3 grounding) or `ToolFeeUnit.Request` (one fee per request that used the tool — Gemini 2.5 grounding, «per grounded prompt») |
 | `CacheStoragePricePerMillionPerHour` | Explicit-cache storage per 1M tokens per hour (Gemini context caching); `CalculateCacheStorageCost(tokens, storedFor, date)` prices a cache's lifetime apart from the requests that read it |
 | `ScheduledPrices` | Vendor-announced price changes with an `EffectiveFrom` date; `AsOf(date)` returns the model with the rates in effect then. Past prices are not kept — record a call's cost when it is made |
+| `PricesSince` | The first date the prices are known to apply after a change (the vendor's date, or the day the catalog read the new prices); null when no change is recorded |
+| `PricesVerifiedOn` | The date the catalog last read this provider's prices |
 
 > **Note — these fields hold the representative rate**: the price outside of any
 > [pricing tier](#tiered-pricing) a model carries. Cache-write cost falls back to the input rate
@@ -376,6 +379,23 @@ provider's data can be considerably older than this value — read that provider
 > after a refresh, and `IsDataStale()` will still answer `false` while the bundled figure is wrong.
 > Treat catalog pricing as a good default for estimation and budgeting, and read authoritative
 > figures from your provider's billing data when they have to be exact.
+
+## Pricing Past Calls
+
+The catalog holds the current prices and the announced ones, not the old ones. A cost calculated for a past date
+therefore uses the current prices, and the number does not show it. Record a call's cost when it is made; when you have
+to price calls later, ask first:
+
+```csharp
+var gemini = ModelCatalog.FindModel("gemini-2.5-pro")!;
+Console.WriteLine(gemini.GetPriceDateStatus(new DateOnly(2026, 11, 15))); // BeforeCurrentPrices — it changed on 2026-12-01
+Console.WriteLine(gemini.GetPriceDateStatus(new DateOnly(2026, 12, 15))); // InEffect
+```
+
+- `InEffect` — the prices applied that day, as far as the catalog has read them.
+- `BeforeCurrentPrices` — they changed after that day; the cost is calculated with the later prices.
+- `Unknown` — no change is recorded, and the date is before the catalog last read the prices. Most models answer this for
+  older dates: the cost may be right, but nothing here confirms it.
 
 ## Price Source
 

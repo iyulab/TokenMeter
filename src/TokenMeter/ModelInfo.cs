@@ -107,9 +107,23 @@ public record ModelInfo
     /// <summary>
     /// Price changes the vendor has announced with an effective date. The price fields above are the rates in effect
     /// when the catalog was last verified; <see cref="AsOf(DateOnly)"/> applies the changes in effect on a later date.
-    /// <c>null</c> when none is announced. Past prices are not kept — record the cost of a call when it is made.
+    /// <c>null</c> when none is announced. Past prices are not kept — record the cost of a call when it is made, or ask
+    /// <see cref="GetPriceDateStatus(DateOnly)"/> before pricing a past one.
     /// </summary>
     public IReadOnlyList<ScheduledPrice>? ScheduledPrices { get; init; }
+
+    /// <summary>
+    /// The first UTC date the prices above are known to apply after a change: the date the vendor gave, or the day the
+    /// catalog first read the new prices when the vendor gave none (the change may then be a little older). <c>null</c> when
+    /// the catalog has recorded no change. See <see cref="GetPriceDateStatus(DateOnly)"/>.
+    /// </summary>
+    public DateOnly? PricesSince { get; init; }
+
+    /// <summary>
+    /// The date the catalog last read this provider's prices (<see cref="ModelCatalog.GetLastUpdated(string)"/>);
+    /// <c>null</c> for a model you built yourself, unless you set it.
+    /// </summary>
+    public DateOnly? PricesVerifiedOn { get; init; }
 
     /// <summary>
     /// Cost per 1 million cached tokens per hour they are kept, for a vendor that bills storing an explicit prompt cache
@@ -351,9 +365,29 @@ public record ModelInfo
                 CacheWritePrices = oldWrite is > 0 && newWrite is { } write && write != oldWrite
                     ? result.CacheWritePrices?.Select(p => p with { PricePerMillion = p.PricePerMillion * write / oldWrite.Value }).ToList()
                     : result.CacheWritePrices,
+                PricesSince = change.EffectiveFrom,
             };
         }
         return result;
+    }
+
+    /// <summary>
+    /// Whether the prices a cost for <paramref name="date"/> (UTC) is calculated with are the ones that applied that day.
+    /// The catalog keeps no past prices, so <see cref="CalculateCost(TokenCounts, CostContext)"/> prices an earlier call at
+    /// the current rates without a sign of it; ask here first when you settle calls after the fact.
+    /// <see cref="PriceDateStatus.BeforeCurrentPrices"/> when the prices changed after the date,
+    /// <see cref="PriceDateStatus.Unknown"/> when the catalog cannot tell.
+    /// </summary>
+    /// <remarks>
+    /// Announced changes (<see cref="ScheduledPrices"/>) are taken into account. A date after
+    /// <see cref="PricesVerifiedOn"/> answers <see cref="PriceDateStatus.InEffect"/>, although the vendor may have changed
+    /// its prices since: that is what <see cref="ModelCatalog.IsDataStale(int)"/> is about.
+    /// </remarks>
+    public PriceDateStatus GetPriceDateStatus(DateOnly date)
+    {
+        if (AsOf(date).PricesSince is { } since)
+            return since <= date ? PriceDateStatus.InEffect : PriceDateStatus.BeforeCurrentPrices;
+        return PricesVerifiedOn <= date ? PriceDateStatus.InEffect : PriceDateStatus.Unknown;
     }
 
     /// <summary>

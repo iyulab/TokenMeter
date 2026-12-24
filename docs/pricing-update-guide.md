@@ -172,6 +172,19 @@ documented price-parity policy, from that vendor's own official file) and mark i
 - A test (`ModelPricingValidationTests.ThirdPartySourcedProviders_AllModelsFlagged`) pins which
   providers currently carry this flag — update it if you add or remove a provider from the list.
 
+### 3.6.1. Recording When a Price Changed
+
+When a refresh finds that a vendor **changed** a price, set `pricesSince` on the row to the date the vendor gave, or to the
+day of the refresh when it gave none. `ModelInfo.GetPriceDateStatus(date)` uses it to say that an earlier date is not covered:
+
+```json
+{ "modelId": "example-model", "inputPricePerMillion": 0.75, "outputPricePerMillion": 3.75, "pricesSince": "2026-12-01" }
+```
+
+Leave it out when the row was wrong and is only corrected, or when a price is read from another source: the date the real
+price began is then not known. When a `scheduledPrices` entry has taken effect and you fold it into the row, its
+`effectiveFrom` becomes `pricesSince`.
+
 ### 3.7. Placing a Model on a Line and a Rung (Anthropic, OpenAI, Google)
 
 For a provider that has `lines` at the top of its file, a new model row also needs its place - written by hand, never derived

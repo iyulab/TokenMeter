@@ -6,6 +6,13 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 
 ## [Unreleased]
 
+### Added
+- **`ModelInfo.GetPriceDateStatus(date)` says whether the catalog's prices are the ones of that day.** The catalog keeps no past prices, so a
+  call from before a price change was priced at the new rates without a sign of it. It answers `InEffect`, `BeforeCurrentPrices` (the prices changed
+  after that date), or `Unknown` (no change is recorded and the date is before the prices were last read). Costs are calculated as before.
+  `PricesSince` and `PricesVerifiedOn` carry the dates. Nine rows with a known change have one: Gemini 2.5 Pro and Flash, GPT-5.6 Sol, Terra and Luna,
+  DeepSeek V4 Pro, Llama 4 Maverick, and Mistral Medium and Small `latest`.
+
 ## [0.21.0] - 2026-12-22
 
 ### Added
