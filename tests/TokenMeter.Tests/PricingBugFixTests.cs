@@ -483,7 +483,7 @@ public class PricingBugFixTests
     // quoting a superseded version's price under a name that no longer refers to it. Two of
     // these were understating cost by more than three times.
     [Theory]
-    [InlineData("mistral-large-latest", 0.50, 1.50)]
+    [InlineData("mistral-large-latest", 0.70, 2.10)]
     [InlineData("mistral-medium-latest", 1.50, 7.50)]
     [InlineData("mistral-small-latest", 0.15, 0.60)]
     public void EvergreenModelIds_QuoteTheVersionTheyCurrentlyResolveTo(
@@ -578,7 +578,18 @@ public class PricingBugFixTests
     [InlineData("codestral-embed", "codestral-embed")]
     [InlineData("codestral-embed-2505", "codestral-embed")]
     // A snapshot or a size after a family alias still resolves to that row.
-    [InlineData("mistral-large-2512", "mistral-large-latest")]
+    [InlineData("mistral-large-2512", "mistral-large-2512")]
+    [InlineData("mistral-medium-3-5", "mistral-medium-latest")]
+    [InlineData("mistral-embed-2312", "mistral-embed")]
+    // The vendor moved these names to Large 4.
+    [InlineData("mistral-large-latest", "mistral-large-4")]
+    [InlineData("mistral-large", "mistral-large-4")]
+    [InlineData("mistral-5-0-flash", "mistral-5-flash")]
+    [InlineData("mistral-5-0-nano", "mistral-5-nano")]
+    [InlineData("zai-glm-5-4", "zai-glm-5-4")]
+    [InlineData("zai-glm-5-3", "zai-glm-latest")]
+    [InlineData("zai-glm-5", "zai-glm-latest")]
+    [InlineData("azure-gpt-6.3-astra", "azure-gpt-6.3-astra")]
     [InlineData("codestral-2508", "codestral-latest")]
     public void FamilyAlias_ResolvesToTheRowTheIdNames(string id, string expectedModelId)
     {

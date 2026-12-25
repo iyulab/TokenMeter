@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
+## [Unreleased]
+
+### Added
+- **Mistral 5 Flash and Mistral 5 Nano** (`mistral-5-flash`, `mistral-5-nano`; public preview): $0.21 / $0.60 with cached input $0.025, and
+  $0.105 / $0.30 with cached input $0.0125; 1M context, 256K output. **GLM-5.4 hosted by Mistral** (`zai-glm-5-4`): $1.40 / $4.40, cached input $0.18.
+  **Mistral Embed** (`mistral-embed`): $0.10. Before, these ids had no row and were unpriced.
+- **Azure GPT-6.3 Astra** (`azure-gpt-6.3-astra`): $8.00 / $40.00, cached input $0.40, cache writes $10.00; from 272K input tokens $16.00 / $60.00.
+- **Mistral deprecation and retirement dates**: Large 3, Medium 3.5 and Codestral are deprecated; Pixtral Large, Magistral, Devstral Small and Devstral
+  Medium are retired.
+
+### Changed
+- **Breaking: `mistral-large-latest` and `mistral-large` are Mistral Large 4** ($0.70 / $2.10; before: Large 3 at $0.50 / $1.50), as the vendor serves
+  them since the release of Large 4. The Large 3 row is now `mistral-large-2512`. Migration: name `mistral-large-2512` where you stay on Large 3.
+
+### Fixed
+- **`mistral-medium-3-5`, `zai-glm-5-3` and `zai-glm-5` are priced.** The vendor serves these names, but the catalog knew only the `latest` ones.
+  GLM-5.3 also has its cached input price ($0.14).
+
+The prices of Amazon Nova, Azure, Cohere, DeepSeek, Meta Llama, Mistral, Perplexity and Qwen were read again on 2026-12-25; the others did not change.
+
 ## [0.22.0] - 2026-12-24
 
 ### Added

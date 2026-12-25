@@ -1,6 +1,6 @@
 {
   "provider": "Qwen",
-  "lastUpdated": "2026-11-24",
+  "lastUpdated": "2026-12-25",
   "models": [
     {
       "modelId": "qwen-max",

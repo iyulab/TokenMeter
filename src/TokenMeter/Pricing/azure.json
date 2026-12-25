@@ -1,6 +1,6 @@
 {
   "provider": "Azure",
-  "lastUpdated": "2026-11-24",
+  "lastUpdated": "2026-12-25",
   "models": [
     {
       "modelId": "azure-gpt-6-astra",
@@ -36,6 +36,44 @@
       "aliases": [
         {
           "pattern": "azure-gpt-6-astra",
+          "type": "prefix"
+        }
+      ]
+    },
+    {
+      "modelId": "azure-gpt-6.3-astra",
+      "displayName": "Azure GPT-6.3 Astra",
+      "modelType": "Chat",
+      "isInstructTuned": true,
+      "contextWindow": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePerMillion": 8.0,
+      "outputPricePerMillion": 40.0,
+      "cacheReadPricePerMillion": 0.4,
+      "cacheWritePricePerMillion": 10.0,
+      "pricingTiers": [
+        {
+          "axis": "ContextLength",
+          "minContextLengthTokens": 272000,
+          "inputPricePerMillion": 16.0,
+          "outputPricePerMillion": 60.0,
+          "cacheReadPricePerMillion": 0.8,
+          "cacheWritePricePerMillion": 20.0
+        }
+      ],
+      "supportsImageInput": true,
+      "supportsToolCalling": true,
+      "supportsParallelToolCalling": true,
+      "supportsStructuredOutput": true,
+      "supportsJsonMode": true,
+      "supportsStreaming": true,
+      "promptCachingMode": "Automatic",
+      "supportsStopSequences": true,
+      "toolCallingFormat": "OpenAI",
+      "priceSource": "Official",
+      "aliases": [
+        {
+          "pattern": "azure-gpt-6.3-astra",
           "type": "prefix"
         }
       ]
