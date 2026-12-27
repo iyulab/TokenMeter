@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
-## [Unreleased]
+## [0.23.0] - 2026-12-27
 
 ### Added
 - **Mistral 5 Flash and Mistral 5 Nano** (`mistral-5-flash`, `mistral-5-nano`; public preview): $0.21 / $0.60 with cached input $0.025, and
