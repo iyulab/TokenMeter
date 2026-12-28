@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
-## [Unreleased]
+## [0.24.0] - 2026-12-29
 
 ### Fixed
 - **Breaking: a cost calculated without a date uses the rates in effect today.** An announced price change was applied only where a
