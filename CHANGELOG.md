@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
+## [Unreleased]
+
+### Fixed
+- **Breaking: a cost calculated without a date uses the rates in effect today.** An announced price change was applied only where a
+  date was given (`AsOf`, `CostContext.Date`), so `CalculateCost(input, output)` and its siblings, `CalculateCost(usage)` and
+  `CalculateCacheStorageCost` kept the old price after the change: Gemini 4 Carbon and Gemini 4 Argon came out at half their price since 2026-12-01,
+  and Gemini 3.8 / 3.7 / 3.6 Flash, 2.5 Pro and the two 3.8 Flash TTS models would have from 2027-01-01. Migration: none for a cost
+  of a call made now; for another day, pass the date. Where you show a price, read it from `model.AsOf(today)`.
+- **Gemini 4 Carbon and Gemini 4 Argon** carry their prices since 2026-12-01 in the row itself: $4.00 / $20.00, cached input $0.20
+  (before: $2.00 / $10.00 / $0.10 with the change listed as announced).
+
+### Added
+- **`ModelInfo.PricedFor`**: the date `AsOf` gave the prices for. A cost calculated from that result stays with that day's rates.
+
+### Changed
+- **`AsOf` returns a copy also when no announced change has started by the date** (it returned the same instance), so that the result
+  keeps its date. It still returns the same instance when no change is announced.
+
 ## [0.23.0] - 2026-12-27
 
 ### Added

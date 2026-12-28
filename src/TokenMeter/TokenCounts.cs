@@ -69,11 +69,11 @@ public sealed record CacheWriteTokenCount(TimeSpan? Ttl, int Tokens);
 /// <summary>
 /// The facts about a request the price depends on besides its tokens: <see cref="Date"/> selects the rates in effect that
 /// day (<see cref="ModelInfo.AsOf(DateOnly)"/>), <see cref="CallTimeUtc"/> a time-of-day tier, <see cref="ServiceTier"/>
-/// and <see cref="Region"/> the vendor's multipliers. The default is the catalog's current standard rates.
+/// and <see cref="Region"/> the vendor's multipliers. The default is today's (UTC) standard rates.
 /// </summary>
 public readonly record struct CostContext
 {
-    /// <summary>The UTC date of the call, or null for the current rates.</summary>
+    /// <summary>The UTC date of the call, or null for the rates in effect today.</summary>
     public DateOnly? Date { get; init; }
 
     /// <summary>The UTC time of the call, for time-of-day tiers; null applies none.</summary>

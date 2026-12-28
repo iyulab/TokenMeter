@@ -37,7 +37,7 @@ no DI extension or setup call. Register `ICostCalculator` yourself if you want i
 | Full request cost (date rates, tiers, cache reads, cache writes by lifetime, modality prices, service tier, region, tool fees) | `ModelInfo.CalculateCost(TokenCounts, CostContext)`, `ICostCalculator.CalculateCost(modelId, TokenCounts, CostContext)` | `CostContext.At(callTimeUtc)`; set `ServiceTier` / `Region` with `with { … }` |
 | Per-part cost overloads | `ModelInfo.CalculateCost(input, output[, cacheRead, cacheWrite[, cacheWriteTtl]])`, `CalculateCost(input, output, PricingTierContext)` | Always on |
 | Long-context / time-of-day pricing tiers | `ModelInfo.PricingTiers` + `PricingTierContext` | Applied when a context is passed (or automatically via `TokenCounts`) |
-| Vendor-announced future prices | `ModelInfo.AsOf(date)` (`ScheduledPrices`) | Call `AsOf`, or set `CostContext.Date` |
+| Vendor-announced future prices | `ModelInfo.AsOf(date)` (`ScheduledPrices`) | Always on: a cost without a date uses the rates in effect today (UTC). Call `AsOf`, or set `CostContext.Date`, for another day |
 | Explicit-cache storage cost | `ModelInfo.CalculateCacheStorageCost(tokens, storedFor, date)` | Models with `CacheStoragePricePerMillionPerHour` |
 | Lifecycle (deprecated / retired / successor) | `ModelInfo.GetLifecycleStatus(asOf)`, `ReplacementModelId` | Anthropic, OpenAI, Google |
 | Custom / self-hosted models | `CostCalculator.Default()`, `Default(AliasMatchType)`, `CustomOnly()`, `RegisterModel(ModelInfo)` | Registered models win by exact id |
@@ -111,6 +111,9 @@ var batchInUs = model?.CalculateCost(
     usage with { ToolCalls = new Dictionary<string, int> { ["web_search"] = 2 } },
     CostContext.At(callTimeUtc) with { ServiceTier = ServiceTier.Batch, Region = "us" });
 ```
+
+Without a date, a cost uses the rates in effect today (UTC), announced price changes included. The price *fields*
+(`InputPricePerMillion` …) are the ones read when the catalog was last verified: show `model.AsOf(today)` where you display a price.
 
 The order is: rates of the date (`AsOf`) → long-context / time-of-day tier → service-tier multiplier → regional
 multiplier → tool fees. A service tier the model is not offered at, or a tool with no fee in the catalog, makes
@@ -280,7 +283,7 @@ var strict = CostCalculator.Default(AliasMatchType.Exact);
 | `RegionalMultipliers` | Data-residency surcharges on every token price (Anthropic `inference_geo: "us"` 1.1x on Claude 4.6+) |
 | `ToolCallPrices` | Fees for server-side tools (web search, file search, Gemini Search grounding), each with its `Unit`: `ToolFeeUnit.Call` (every search or query the response reports is billed — Anthropic and OpenAI web search, Gemini 3 grounding) or `ToolFeeUnit.Request` (one fee per request that used the tool — Gemini 2.5 grounding, «per grounded prompt») |
 | `CacheStoragePricePerMillionPerHour` | Explicit-cache storage per 1M tokens per hour (Gemini context caching); `CalculateCacheStorageCost(tokens, storedFor, date)` prices a cache's lifetime apart from the requests that read it |
-| `ScheduledPrices` | Vendor-announced price changes with an `EffectiveFrom` date; `AsOf(date)` returns the model with the rates in effect then. Past prices are not kept — record a call's cost when it is made |
+| `ScheduledPrices` | Vendor-announced price changes with an `EffectiveFrom` date; `AsOf(date)` returns the model with the rates in effect then (`PricedFor` = that date), and a cost without a date uses today's. Past prices are not kept — record a call's cost when it is made |
 | `PricesSince` | The first date the prices are known to apply after a change (the vendor's date, or the day the catalog read the new prices); null when no change is recorded |
 | `PricesVerifiedOn` | The date the catalog last read this provider's prices |
 

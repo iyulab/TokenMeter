@@ -142,7 +142,7 @@ public class LifecycleAndScheduleTests
     }
 
     [Fact]
-    public void Gemini4Argon_DoublesItsRates_OnTheAnnouncedDate_AndHalvesThemInBatch()
+    public void Gemini4Argon_CarriesTheRatesSinceDecember_AndHalvesThemInBatch()
     {
         // ai.google.dev pricing page (Standard), 2026-10-14: $2 / $10 / cached $0.10 through 2026-11-30, then twice that;
         // Batch is half of either. Implicit caching only, so there is no storage rate.
@@ -151,7 +151,8 @@ public class LifecycleAndScheduleTests
         Assert.Null(argon.CacheStoragePricePerMillionPerHour);
 
         var usage = new TokenCounts { InputTokens = 1_000_000, CacheReadTokens = 1_000_000, OutputTokens = 1_000_000 };
-        Assert.Equal(2m + 0.10m + 10m, argon.CalculateCost(usage, new CostContext { Date = new DateOnly(2026, 11, 30) }));
+        Assert.Equal(PriceDateStatus.BeforeCurrentPrices, argon.GetPriceDateStatus(new DateOnly(2026, 11, 30)));
+        Assert.Equal(PriceDateStatus.InEffect, argon.GetPriceDateStatus(new DateOnly(2026, 12, 1)));
         Assert.Equal(4m + 0.20m + 20m, argon.CalculateCost(usage, new CostContext { Date = new DateOnly(2026, 12, 1) }));
         Assert.Equal((4m + 0.20m + 20m) * 0.5m,
             argon.CalculateCost(usage, new CostContext { Date = new DateOnly(2026, 12, 1), ServiceTier = ServiceTier.Batch }));
@@ -170,14 +171,12 @@ public class LifecycleAndScheduleTests
         Assert.Equal(1_048_576, model.ContextWindow);
 
         var usage = new TokenCounts { InputTokens = 1_000_000, OutputTokens = 1_000_000 };
-        var before = new DateOnly(2026, 11, 30);
-        var after = new DateOnly(2026, 12, 1);
-        Assert.Equal(12m, model.CalculateCost(usage, new CostContext { Date = before }));
-        Assert.Equal(24m, model.CalculateCost(usage, new CostContext { Date = after }));
-        Assert.Equal(6m, model.CalculateCost(usage, new CostContext { Date = before, ServiceTier = ServiceTier.Batch }));
-        Assert.Equal(6m, model.CalculateCost(usage, new CostContext { Date = before, ServiceTier = ServiceTier.Flex }));
-        Assert.Equal(3.60m + 18.00m, model.CalculateCost(usage, new CostContext { Date = before, ServiceTier = ServiceTier.Fast }));
-        Assert.Equal(7.20m + 36.00m, model.CalculateCost(usage, new CostContext { Date = after, ServiceTier = ServiceTier.Fast }));
+        Assert.Equal(24m, model.CalculateCost(1_000_000, 1_000_000));
+        Assert.Equal(24m, model.CalculateCost(usage));
+        Assert.Equal(12m, model.CalculateCost(usage, new CostContext { ServiceTier = ServiceTier.Batch }));
+        Assert.Equal(12m, model.CalculateCost(usage, new CostContext { ServiceTier = ServiceTier.Flex }));
+        Assert.Equal(7.20m + 36.00m, model.CalculateCost(usage, new CostContext { ServiceTier = ServiceTier.Fast }));
+        Assert.Equal(new DateOnly(2026, 12, 1), model.PricesSince);
         Assert.Equal(14m, model.ToolCallPrices!.Single(f => f.Tool == "google_search").PricePerThousand);
     }
 
@@ -378,11 +377,92 @@ public class LifecycleAndScheduleTests
             ScheduledPrices = [new ScheduledPrice { EffectiveFrom = new DateOnly(2027, 1, 1), InputPricePerMillion = 2m, CacheWritePricePerMillion = 2.5m }],
         };
 
-        Assert.Same(model, model.AsOf(new DateOnly(2026, 12, 31)));
+        var before = model.AsOf(new DateOnly(2026, 12, 31));
+        Assert.Equal(1m, before.InputPricePerMillion);
+        Assert.Equal(2m, before.GetCacheWritePrice(TimeSpan.FromHours(1)));
         var after = model.AsOf(new DateOnly(2027, 1, 1));
         Assert.Equal(2m, after.InputPricePerMillion);
         Assert.Equal(5m, after.OutputPricePerMillion);
         Assert.Equal(4m, after.GetCacheWritePrice(TimeSpan.FromHours(1)));
+    }
+
+    #endregion
+
+    #region Costs without a date
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    // Every price doubles on the given day.
+    private static ModelInfo DoublingOn(DateOnly day) => new()
+    {
+        ModelId = "m",
+        InputPricePerMillion = 1m,
+        OutputPricePerMillion = 5m,
+        CacheReadPricePerMillion = 0.1m,
+        CacheWritePricePerMillion = 1.25m,
+        CacheWritePrices = [new CacheWritePrice { Ttl = TimeSpan.FromHours(1), PricePerMillion = 2m }],
+        CacheStoragePricePerMillionPerHour = 0.5m,
+        ScheduledPrices =
+        [
+            new ScheduledPrice
+            {
+                EffectiveFrom = day,
+                InputPricePerMillion = 2m,
+                OutputPricePerMillion = 10m,
+                CacheReadPricePerMillion = 0.2m,
+                CacheWritePricePerMillion = 2.5m,
+                CacheStoragePricePerMillionPerHour = 1m,
+            },
+        ],
+    };
+
+    private static decimal?[] CostsWithoutADate(ModelInfo model)
+    {
+        var usage = new TokenCounts { InputTokens = 1_000_000, OutputTokens = 1_000_000 };
+        var calculator = CostCalculator.CustomOnly();
+        calculator.RegisterModel(model);
+        return
+        [
+            model.CalculateCost(1_000_000, 1_000_000),
+            model.CalculateCost(0, 0, 1_000_000, 1_000_000),
+            model.CalculateCost(0, 0, 0, 1_000_000, TimeSpan.FromHours(1)),
+            model.CalculateCost(1_000_000, 1_000_000, default(PricingTierContext)),
+            model.CalculateCost(usage),
+            model.CalculateCacheStorageCost(1_000_000, TimeSpan.FromHours(1)),
+            calculator.CalculateCost("m", 1_000_000, 1_000_000),
+            calculator.CalculateCost("m", usage),
+        ];
+    }
+
+    private static readonly decimal?[] OldRates = [6m, 1.35m, 2m, 6m, 6m, 0.5m, 6m, 6m];
+    private static readonly decimal?[] NewRates = [12m, 2.7m, 4m, 12m, 12m, 1m, 12m, 12m];
+
+    [Fact]
+    public void ACostWithoutADate_UsesTheRatesInEffectToday()
+    {
+        Assert.Equal(NewRates, CostsWithoutADate(DoublingOn(Today.AddDays(-1))));
+        Assert.Equal(OldRates, CostsWithoutADate(DoublingOn(Today.AddDays(2))));
+    }
+
+    [Fact]
+    public void ACostFromAsOf_StaysWithItsDate_WheneverItIsCalculated()
+    {
+        var changed = DoublingOn(Today.AddDays(-1));
+        Assert.Equal(OldRates, CostsWithoutADate(changed.AsOf(Today.AddDays(-10))));
+
+        var changes = DoublingOn(Today.AddDays(10));
+        Assert.Equal(NewRates, CostsWithoutADate(changes.AsOf(Today.AddDays(10))));
+        Assert.Equal(Today.AddDays(10), changes.AsOf(Today.AddDays(10)).PricedFor);
+    }
+
+    [Fact]
+    public void NoAnnouncedPrice_IsOlderThanTheDayTheProviderWasRead()
+    {
+        // A change that had taken effect when the prices were read belongs in the row itself (with pricesSince).
+        var overdue = AllModels()
+            .Where(m => m.ScheduledPrices?.Any(p => p.EffectiveFrom <= m.PricesVerifiedOn) == true)
+            .Select(m => m.ModelId);
+        Assert.Empty(overdue);
     }
 
     #endregion

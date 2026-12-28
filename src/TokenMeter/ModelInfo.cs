@@ -106,7 +106,9 @@ public record ModelInfo
 
     /// <summary>
     /// Price changes the vendor has announced with an effective date. The price fields above are the rates in effect
-    /// when the catalog was last verified; <see cref="AsOf(DateOnly)"/> applies the changes in effect on a later date.
+    /// when the catalog was last verified; every <c>Calculate…</c> method applies the changes that have taken effect by
+    /// today (UTC) or by the date it is given, and <see cref="AsOf(DateOnly)"/> gives the price fields for a date - read
+    /// them through it when you show a price.
     /// <c>null</c> when none is announced. Past prices are not kept — record the cost of a call when it is made, or ask
     /// <see cref="GetPriceDateStatus(DateOnly)"/> before pricing a past one.
     /// </summary>
@@ -118,6 +120,12 @@ public record ModelInfo
     /// the catalog has recorded no change. See <see cref="GetPriceDateStatus(DateOnly)"/>.
     /// </summary>
     public DateOnly? PricesSince { get; init; }
+
+    /// <summary>
+    /// The date <see cref="AsOf(DateOnly)"/> gave these prices for; the <c>Calculate…</c> methods then stay with it when they
+    /// are given no date. <c>null</c> on a model that has not been through it: such a calculation uses today's rates (UTC).
+    /// </summary>
+    public DateOnly? PricedFor { get; init; }
 
     /// <summary>
     /// The date the catalog last read this provider's prices (<see cref="ModelCatalog.GetLastUpdated(string)"/>);
@@ -279,16 +287,18 @@ public record ModelInfo
     // ── Cost Calculation ──────────────────────────────────────────────────────
 
     /// <summary>
-    /// Calculates total cost for a request with input and output tokens.
+    /// Calculates total cost for a request with input and output tokens, at the rates in effect today (UTC) or, on a model
+    /// from <see cref="AsOf(DateOnly)"/>, on its date.
     /// Returns <c>null</c> if pricing is unknown for this model.
     /// </summary>
     public decimal? CalculateCost(int inputTokens, int outputTokens)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(inputTokens);
         ArgumentOutOfRangeException.ThrowIfNegative(outputTokens);
-        if (InputPricePerMillion is null || OutputPricePerMillion is null) return null;
-        return (inputTokens / 1_000_000m) * InputPricePerMillion.Value
-             + (outputTokens / 1_000_000m) * OutputPricePerMillion.Value;
+        var model = InEffect();
+        if (model.InputPricePerMillion is not { } inputPrice || model.OutputPricePerMillion is not { } outputPrice) return null;
+        return (inputTokens / 1_000_000m) * inputPrice
+             + (outputTokens / 1_000_000m) * outputPrice;
     }
 
     /// <summary>
@@ -304,14 +314,13 @@ public record ModelInfo
         ArgumentOutOfRangeException.ThrowIfNegative(outputTokens);
         ArgumentOutOfRangeException.ThrowIfNegative(cacheReadTokens);
         ArgumentOutOfRangeException.ThrowIfNegative(cacheWriteTokens);
-        if (InputPricePerMillion is null || OutputPricePerMillion is null) return null;
+        var model = InEffect();
+        if (model.InputPricePerMillion is not { } inputPrice || model.OutputPricePerMillion is not { } outputPrice) return null;
 
-        var inputCost = (inputTokens / 1_000_000m) * InputPricePerMillion.Value;
-        var outputCost = (outputTokens / 1_000_000m) * OutputPricePerMillion.Value;
-        var cacheReadCost = (cacheReadTokens / 1_000_000m)
-            * (CacheReadPricePerMillion ?? InputPricePerMillion.Value);
-        var cacheWriteCost = (cacheWriteTokens / 1_000_000m)
-            * (CacheWritePricePerMillion ?? InputPricePerMillion.Value);
+        var inputCost = (inputTokens / 1_000_000m) * inputPrice;
+        var outputCost = (outputTokens / 1_000_000m) * outputPrice;
+        var cacheReadCost = (cacheReadTokens / 1_000_000m) * (model.CacheReadPricePerMillion ?? inputPrice);
+        var cacheWriteCost = (cacheWriteTokens / 1_000_000m) * (model.CacheWritePricePerMillion ?? inputPrice);
 
         return inputCost + outputCost + cacheReadCost + cacheWriteCost;
     }
@@ -326,9 +335,10 @@ public record ModelInfo
         int cacheReadTokens, int cacheWriteTokens, TimeSpan cacheWriteTtl)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(cacheWriteTokens);
-        var cost = CalculateCost(inputTokens, outputTokens, cacheReadTokens, 0);
+        var model = InEffect();
+        var cost = model.CalculateCost(inputTokens, outputTokens, cacheReadTokens, 0);
         if (cost is null) return null;
-        var writePrice = GetCacheWritePrice(cacheWriteTtl) ?? InputPricePerMillion!.Value;
+        var writePrice = model.GetCacheWritePrice(cacheWriteTtl) ?? model.InputPricePerMillion!.Value;
         return cost + (cacheWriteTokens / 1_000_000m) * writePrice;
     }
 
@@ -342,15 +352,16 @@ public record ModelInfo
 
     /// <summary>
     /// This model with the rates in effect on <paramref name="date"/> (UTC): every <see cref="ScheduledPrices"/> entry
-    /// whose <see cref="ScheduledPrice.EffectiveFrom"/> is on or before it is applied, oldest first. Returns this
-    /// instance when none applies. A per-lifetime cache-write price (<see cref="CacheWritePrices"/>) keeps its ratio to
+    /// whose <see cref="ScheduledPrice.EffectiveFrom"/> is on or before it is applied, oldest first, and
+    /// <see cref="PricedFor"/> is the date, so a cost calculated from the result uses that day's rates whenever it is
+    /// calculated. Returns this instance when no price change is announced. A per-lifetime cache-write price (<see cref="CacheWritePrices"/>) keeps its ratio to
     /// the default write price when a change moves that price.
     /// </summary>
     public ModelInfo AsOf(DateOnly date)
     {
         if (ScheduledPrices is null or []) return this;
 
-        var result = this;
+        var result = this with { PricedFor = date };
         foreach (var change in ScheduledPrices.Where(p => p.EffectiveFrom <= date).OrderBy(p => p.EffectiveFrom))
         {
             var oldWrite = result.CacheWritePricePerMillion;
@@ -370,6 +381,9 @@ public record ModelInfo
         }
         return result;
     }
+
+    // The rates a calculation without a date uses: the date this model was priced for, else today.
+    private ModelInfo InEffect() => PricedFor is null ? AsOf(DateOnly.FromDateTime(DateTime.UtcNow)) : this;
 
     /// <summary>
     /// Whether the prices a cost for <paramref name="date"/> (UTC) is calculated with are the ones that applied that day.
@@ -392,7 +406,7 @@ public record ModelInfo
 
     /// <summary>
     /// The cost of one request, every part priced the way the vendor prices it, in this order: the rates in effect on
-    /// <see cref="CostContext.Date"/> (<see cref="AsOf(DateOnly)"/>) → the <see cref="PricingTiers"/> entry its prompt length
+    /// <see cref="CostContext.Date"/> (<see cref="AsOf(DateOnly)"/>; today, UTC, when it is null) → the <see cref="PricingTiers"/> entry its prompt length
     /// (<see cref="TokenCounts.PromptTokens"/> — cache reads and writes included) or call time falls in, applied to the
     /// whole request → the <see cref="CostContext.ServiceTier"/> multiplier → the <see cref="CostContext.Region"/>
     /// multiplier (both on every token price) → per-call fees for server-side tools. Cache reads are priced at the read
@@ -415,7 +429,7 @@ public record ModelInfo
         ValidateBreakdown(usage.CacheReadTokensByModality, usage.CacheReadTokens, nameof(TokenCounts.CacheReadTokensByModality));
         ValidateBreakdown(usage.OutputTokensByModality, usage.OutputTokens, nameof(TokenCounts.OutputTokensByModality));
 
-        var model = context.Date is { } date ? AsOf(date) : this;
+        var model = context.Date is { } date ? AsOf(date) : InEffect();
         if (model.InputPricePerMillion is null || model.OutputPricePerMillion is null) return null;
 
         var tier = model.FindApplicableTier(new PricingTierContext
@@ -473,7 +487,7 @@ public record ModelInfo
 
     /// <summary>
     /// The cost of keeping <paramref name="cachedTokens"/> in an explicit prompt cache for <paramref name="storedFor"/> — the
-    /// storage time the vendor bills — at the rate in effect on <paramref name="date"/> (UTC; <c>null</c> for the current
+    /// storage time the vendor bills — at the rate in effect on <paramref name="date"/> (UTC; <c>null</c> for today's
     /// rate). Linear in the time, with no rounding. Service tiers and regional multipliers do not apply: the vendor bills
     /// storage at the standard rate. Requests that read the cache are priced by
     /// <see cref="CalculateCost(TokenCounts, CostContext)"/> as cache reads.
@@ -484,7 +498,7 @@ public record ModelInfo
         ArgumentOutOfRangeException.ThrowIfNegative(cachedTokens);
         ArgumentOutOfRangeException.ThrowIfLessThan(storedFor, TimeSpan.Zero);
 
-        var model = date is { } d ? AsOf(d) : this;
+        var model = date is { } d ? AsOf(d) : InEffect();
         if (model.CacheStoragePricePerMillionPerHour is not { } price) return null;
         return (cachedTokens / 1_000_000m) * price * (storedFor.Ticks / (decimal)TimeSpan.TicksPerHour);
     }
@@ -538,11 +552,12 @@ public record ModelInfo
     {
         ArgumentOutOfRangeException.ThrowIfNegative(inputTokens);
         ArgumentOutOfRangeException.ThrowIfNegative(outputTokens);
-        if (InputPricePerMillion is null || OutputPricePerMillion is null) return null;
+        var model = InEffect();
+        if (model.InputPricePerMillion is not { } baseInput || model.OutputPricePerMillion is not { } baseOutput) return null;
 
         var tier = FindApplicableTier(context);
-        var inputPrice = tier?.InputPricePerMillion ?? InputPricePerMillion.Value;
-        var outputPrice = tier?.OutputPricePerMillion ?? OutputPricePerMillion.Value;
+        var inputPrice = tier?.InputPricePerMillion ?? baseInput;
+        var outputPrice = tier?.OutputPricePerMillion ?? baseOutput;
 
         return (inputTokens / 1_000_000m) * inputPrice
              + (outputTokens / 1_000_000m) * outputPrice;

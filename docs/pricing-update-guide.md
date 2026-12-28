@@ -183,7 +183,8 @@ day of the refresh when it gave none. `ModelInfo.GetPriceDateStatus(date)` uses 
 
 Leave it out when the row was wrong and is only corrected, or when a price is read from another source: the date the real
 price began is then not known. When a `scheduledPrices` entry has taken effect and you fold it into the row, its
-`effectiveFrom` becomes `pricesSince`.
+`effectiveFrom` becomes `pricesSince`. Fold it in the first refresh on or after that day: `NoAnnouncedPrice_IsOlderThanTheDayTheProviderWasRead`
+fails when the file's `lastUpdated` has passed an entry that is still scheduled.
 
 ### 3.7. Placing a Model on a Line and a Rung (Anthropic, OpenAI, Google)
 
