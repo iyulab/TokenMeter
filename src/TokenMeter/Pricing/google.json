@@ -389,6 +389,7 @@
       "thinkingFormat": "Block",
       "toolCallingFormat": "Gemini",
       "aliases": [
+        { "pattern": "gemini-3.1-pro-preview-customtools", "type": "exact" },
         { "pattern": "gemini-3.1-pro", "type": "contains" },
         { "pattern": "gemini-3-1-pro", "type": "contains" }
       ]
@@ -844,6 +845,16 @@
       "aliases": [
         { "pattern": "gemini-2.5-pro-preview-tts", "type": "contains" }
       ]
+    },
+    {
+      "modelId": "gemini-embedding-001",
+      "displayName": "Gemini Embedding",
+      "modelType": "Embedding",
+      "inputPricePerMillion": 0.15,
+      "outputPricePerMillion": 0,
+      "serviceTierMultipliers": { "Batch": 0.5 },
+      "toolCallingFormat": "Gemini",
+      "aliases": []
     },
     {
       "modelId": "gemini-embedding-2",

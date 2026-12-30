@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/); while the major version is 0, a minor release may contain
 breaking changes, and each one is marked **Breaking** with a migration note.
 
+## [Unreleased]
+
+### Added
+- **Gemini Embedding** (`gemini-embedding-001`): $0.15 per million input tokens, half of it in a batch. It had no row and was unpriced.
+- **`gemini-3.1-pro-preview-customtools` is found by an exact lookup**, at the price of `gemini-3.1-pro-preview`, as Google lists it.
+
 ## [0.24.0] - 2026-12-29
 
 ### Fixed

@@ -76,6 +76,7 @@ public partial class VendorAliasExactLookupTests
     [InlineData("text-embedding-3-large", "OpenAI", 0.13)]
     [InlineData("text-embedding-ada-002", "OpenAI", 0.10)]
     [InlineData("gemini-embedding-2", "Google", 0.20)]
+    [InlineData("gemini-embedding-001", "Google", 0.15)]
     public void EmbeddingModel_IsPricedOnInputTokens(string modelId, string provider, double inputPrice)
     {
         var match = ModelCatalog.FindModelMatch(modelId, AliasMatchType.Exact);
