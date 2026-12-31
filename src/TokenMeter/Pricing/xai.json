@@ -1,6 +1,6 @@
 {
   "provider": "xAI",
-  "lastUpdated": "2026-12-01",
+  "lastUpdated": "2026-12-31",
   "models": [
     {
       "modelId": "grok-4.7",
