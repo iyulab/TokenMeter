@@ -6,6 +6,10 @@ breaking changes, and each one is marked **Breaking** with a migration note.
 
 ## [Unreleased]
 
+### Changed
+- **Azure GPT-5.6 Sol costs $5.00 / $30.00 since 2027-01-01** (was $4.00 / $20.00): cached input $0.50, cache write $6.25, and above 272K tokens
+  $10.00 / $45.00 / $1.00 / $12.50. For a call made before that day the cost comes out at the new rates.
+
 ### Added
 - **Gemini Embedding** (`gemini-embedding-001`): $0.15 per million input tokens, half of it in a batch. It had no row and was unpriced.
 - **`gemini-3.1-pro-preview-customtools` is found by an exact lookup**, at the price of `gemini-3.1-pro-preview`, as Google lists it.

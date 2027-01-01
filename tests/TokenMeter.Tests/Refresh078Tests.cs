@@ -14,7 +14,7 @@ public class Refresh078Tests
     [InlineData("azure-gpt-5.4-mini", "azure-gpt-5.4-mini", 0.75, 4.50)]
     [InlineData("azure-gpt-5.4-nano", "azure-gpt-5.4-nano", 0.20, 1.25)]
     [InlineData("azure-gpt-5.5", "azure-gpt-5.5", 5.00, 30.00)]
-    [InlineData("azure-gpt-5.6-sol", "azure-gpt-5.6-sol", 4.00, 20.00)]
+    [InlineData("azure-gpt-5.6-sol", "azure-gpt-5.6-sol", 5.00, 30.00)]
     [InlineData("azure-gpt-5.6-terra", "azure-gpt-5.6-terra", 2.00, 12.00)]
     [InlineData("azure-gpt-5.6-luna", "azure-gpt-5.6-luna", 0.20, 1.20)]
     [InlineData("azure-gpt-6-astra", "azure-gpt-6-astra", 10.00, 50.00)]
@@ -32,7 +32,7 @@ public class Refresh078Tests
     [Theory]
     [InlineData("azure-gpt-5.4", 100_000, 2.50, 15.00)]
     [InlineData("azure-gpt-5.4", 300_000, 5.00, 22.50)]
-    [InlineData("azure-gpt-5.6-sol", 300_000, 8.00, 30.00)]
+    [InlineData("azure-gpt-5.6-sol", 300_000, 10.00, 45.00)]
     [InlineData("azure-gpt-6-astra", 300_000, 20.00, 75.00)]
     public void AzureLongContextBand_AppliesAbove272kPromptTokens(string id, int promptTokens, double input, double output)
     {

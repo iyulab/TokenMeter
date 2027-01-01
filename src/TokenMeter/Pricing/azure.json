@@ -313,18 +313,18 @@
       "isInstructTuned": true,
       "contextWindow": 1050000,
       "maxOutputTokens": 128000,
-      "inputPricePerMillion": 4.0,
-      "outputPricePerMillion": 20.0,
-      "cacheReadPricePerMillion": 0.4,
-      "cacheWritePricePerMillion": 5.0,
+      "inputPricePerMillion": 5.0,
+      "outputPricePerMillion": 30.0,
+      "cacheReadPricePerMillion": 0.5,
+      "cacheWritePricePerMillion": 6.25,
       "pricingTiers": [
         {
           "axis": "ContextLength",
           "minContextLengthTokens": 272000,
-          "inputPricePerMillion": 8.0,
-          "outputPricePerMillion": 30.0,
-          "cacheReadPricePerMillion": 0.8,
-          "cacheWritePricePerMillion": 10
+          "inputPricePerMillion": 10.0,
+          "outputPricePerMillion": 45.0,
+          "cacheReadPricePerMillion": 1.0,
+          "cacheWritePricePerMillion": 12.5
         }
       ],
       "supportsImageInput": true,

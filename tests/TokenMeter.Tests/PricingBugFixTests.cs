@@ -298,14 +298,14 @@ public class PricingBugFixTests
     }
 
     [Fact]
-    public void Gemini38Flash_CostAtIntroductoryRate()
+    public void Gemini38Flash_CostBeforeAndAfterTheIntroductoryRate()
     {
         var model = ModelCatalog.FindModel("gemini-3.8-flash");
 
         Assert.NotNull(model);
-        // The vendor states this rate doubles on 2027-01-01; this case pins today's row, so the
-        // catalog update on that date has to change it deliberately.
-        Assert.Equal(4.50m, model.CalculateCost(1_000_000, 1_000_000));
+        // The introductory rate ended with 2026; the dates are given, so the case does not depend on the day it runs.
+        Assert.Equal(4.50m, model.AsOf(new DateOnly(2026, 12, 31)).CalculateCost(1_000_000, 1_000_000));
+        Assert.Equal(9.00m, model.AsOf(new DateOnly(2027, 1, 1)).CalculateCost(1_000_000, 1_000_000));
     }
 
     #endregion
